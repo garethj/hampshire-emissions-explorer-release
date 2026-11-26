@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hampshire Emissions Explorer · WinACC</title>
+<meta name="description" content="Greenhouse gas emissions for every current Hampshire district and unitary, the four proposed new unitary authorities, and Hampshire and the Solent, built from official government statistics.">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Slab:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<div class="dev-banner is-hidden" id="dev-banner">Development version: may change without notice.</div>
+
+<header class="site-header">
+  <div class="wrap header-row">
+    <div class="brand">
+      <a class="brand-mark" href="https://www.winacc.org.uk/" aria-label="WinACC website"><img src="assets/img/winacc-logo-reversed.svg" alt="WinACC" width="60" height="48"></a>
+      <div class="brand-text">
+        <div class="title-row">
+          <h1>Hampshire Emissions Explorer</h1>
+          <button class="wip-chip" type="button" data-info="about">Work in progress</button>
+        </div>
+        <p class="brand-sub">Comparing emissions across current and future Hampshire local authority boundaries</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="panel-dashboard">
+
+    <div class="control-panel" id="control-panel">
+      <div class="control-group" role="group" aria-label="Choose metric">
+        <div class="seg-toggle">
+          <button class="seg-btn is-active" data-metric="per_capita">Per person</button>
+          <button class="seg-btn" data-metric="total">Totals</button>
+        </div>
+        <button class="info-btn" data-info="metric-toggle" aria-label="About per-person figures">i</button>
+      </div>
+      <div class="control-group" role="group" aria-label="Choose view">
+        <div class="seg-toggle">
+          <button class="seg-btn is-active" data-view="latest">Latest year</button>
+          <button class="seg-btn" data-view="historical">Historical trend</button>
+        </div>
+      </div>
+      <div class="control-group" role="group" aria-label="Choose time horizon">
+        <div class="seg-toggle">
+          <button class="seg-btn is-active" data-horizon="gwp100">100-year (official)</button>
+          <button class="seg-btn" data-horizon="gwp20">20-year</button>
+        </div>
+        <button class="info-btn" data-info="horizon-toggle" aria-label="About time horizon">i</button>
+      </div>
+    </div>
+
+    <div class="horizon-banner is-hidden" id="horizon-banner">
+      <span>Showing the unofficial <strong>20-year</strong> time horizon (GWP20) — methane-heavy figures (Agriculture, Waste) run higher here than DESNZ's official 100-year figures.</span>
+      <button class="link-btn" data-info="horizon-toggle">Why?</button>
+    </div>
+
+    <div class="region-scoped" id="region-scoped">
+    <div class="region-toggle-row">
+      <div class="region-select-wrap" role="group" aria-label="Choose region">
+        <select id="region-select" aria-label="Choose region"></select>
+      </div>
+      <button class="status-chip is-hidden" id="provisional-chip" data-info="region-toggle" title="Under review by the Government, with a decision expected early 2027">Provisional<span class="chip-extra"> boundaries</span></button>
+      <button class="info-btn" data-info="region-toggle" aria-label="About this selector">i</button>
+      <div class="seg-toggle" role="group" aria-label="Choose chart axis scale">
+        <button class="seg-btn is-active" data-scale-mode="fixed">Fixed scale</button>
+        <button class="seg-btn" data-scale-mode="auto">Auto scale</button>
+      </div>
+      <button class="info-btn" data-info="scale-mode-toggle" aria-label="About this scale toggle">i</button>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 id="trend-chart-title">Emissions per person, 2023</h2>
+        <button class="info-btn" data-info="trend-chart" aria-label="About this chart">i</button>
+      </div>
+      <div class="sector-detail-row" id="compare-constituents-row">
+        <label class="detail-toggle">
+          <input type="checkbox" id="compare-constituents-toggle" autocomplete="off">
+          <span>Compare all constituents</span>
+        </label>
+        <span class="detail-toggle-group" id="footprint-toggle-group">
+          <label class="detail-toggle" id="footprint-toggle-label">
+            <input type="checkbox" id="footprint-toggle" autocomplete="off">
+            <span>Add estimated consumption footprint</span>
+          </label>
+          <button class="info-btn" data-info="footprint-toggle" aria-label="About the estimated consumption footprint">i</button>
+        </span>
+      </div>
+      <div class="chart-wrap" id="trend-chart"></div>
+      <button class="table-toggle" data-target="trend-table">Show as table</button>
+      <div class="table-scroll is-hidden" id="trend-table"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 id="sector-chart-title">Winchester emissions per person by sector, 2023</h2>
+        <button class="info-btn" data-info="sector-chart" aria-label="About this chart">i</button>
+      </div>
+      <div class="sector-detail-row" id="sector-detail-row">
+        <label class="detail-toggle">
+          <input type="checkbox" id="sector-detail-toggle" autocomplete="off">
+          <span>Show sub-sector detail</span>
+        </label>
+      </div>
+      <div class="chart-wrap" id="sector-chart"></div>
+      <button class="table-toggle" data-target="sector-table">Show as table</button>
+      <div class="table-scroll is-hidden" id="sector-table"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 id="gas-chart-title">Winchester emissions per person by greenhouse gas, 2023</h2>
+        <button class="info-btn" data-info="gas-chart" aria-label="About this chart">i</button>
+      </div>
+      <div class="chart-wrap" id="gas-chart"></div>
+      <button class="table-toggle" data-target="gas-table">Show as table</button>
+      <div class="table-scroll is-hidden" id="gas-table"></div>
+    </div>
+
+    <div class="energy-scoped" id="energy-scoped">
+    <div class="energy-unit-row" id="energy-unit-row" role="group" aria-label="Choose energy unit">
+      <div class="seg-toggle">
+        <button class="seg-btn is-active" data-energy-unit="kwh">MWh-based</button>
+        <button class="seg-btn" data-energy-unit="toe">ktoe-based</button>
+      </div>
+      <button class="info-btn" data-info="energy-unit-toggle" aria-label="About this unit toggle">i</button>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 id="generation-chart-title">Winchester renewable electricity generation by technology, 2024</h2>
+        <button class="info-btn" data-info="generation-chart" aria-label="About this chart">i</button>
+      </div>
+      <div class="chart-wrap" id="generation-chart"></div>
+      <button class="table-toggle" data-target="generation-table">Show as table</button>
+      <div class="table-scroll is-hidden" id="generation-table"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 id="consumption-chart-title">Winchester energy consumption by fuel, 2024</h2>
+        <button class="info-btn" data-info="consumption-chart" aria-label="About this chart">i</button>
+      </div>
+      <div class="sector-detail-row" id="consumption-detail-row">
+        <div class="seg-toggle" role="group" aria-label="Choose consumption breakdown">
+          <button class="seg-btn is-active" data-consumption-view="fuel">By fuel type</button>
+          <button class="seg-btn" data-consumption-view="sector">By sector</button>
+        </div>
+        <label class="detail-toggle">
+          <input type="checkbox" id="consumption-detail-toggle" autocomplete="off">
+          <span>Show all fuel types</span>
+        </label>
+      </div>
+      <div class="chart-wrap" id="consumption-chart"></div>
+      <button class="table-toggle" data-target="consumption-table">Show as table</button>
+      <div class="table-scroll is-hidden" id="consumption-table"></div>
+    </div>
+
+    </div>
+
+    </div>
+
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Data: DESNZ emissions and energy statistics, <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a> &middot; <button class="link-btn" data-info="general-methodology">Methodology &amp; sources</button> &middot; <button class="link-btn" data-info="about">About &amp; feedback</button></p>
+    <p>Created by <a href="https://www.winacc.org.uk/">WinACC</a> &middot; <a href="https://github.com/garethj/hampshire-emissions-explorer">Source code</a> &middot; <a href="https://github.com/garethj/hampshire-emissions-explorer/releases/tag/v1.0.2">v1.0.2</a></p>
+  </div>
+</footer>
+
+<div class="modal-overlay is-hidden" id="modal-overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-head">
+      <div class="modal-head-text">
+        <button class="modal-back is-hidden" id="modal-back"></button>
+        <h3 id="modal-title"></h3>
+      </div>
+      <button class="modal-close" id="modal-close" aria-label="Close">&times;</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script src="data/mid_hampshire_emissions.js"></script>
+<script src="data/mid_hampshire_energy.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
