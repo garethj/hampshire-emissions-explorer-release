@@ -18,7 +18,8 @@ window.MHE_ENERGY_DATA = {
    2021,
    2022,
    2023,
-   2024
+   2024,
+   2025
   ],
   "consumption_years": [
    2005,
@@ -190,120 +191,130 @@ window.MHE_ENERGY_DATA = {
   "note_suppression": "DESNZ suppresses some small per-technology generation cells (marked \"[X]\" in the source workbook) to avoid revealing individual plants' output. This site treats suppressed cells as 0 for their own technology group and adds the (small) gap between the visible columns and DESNZ's own published Total into the \"Other\" group, so technology totals always sum exactly to DESNZ's published local authority total. The consumption-by-fuel dataset has no equivalent suppression.",
   "note_ktoe_conversion": "Energy consumption is published in ktoe (kilotonnes of oil equivalent); electricity_consumption_mwh converts the Electricity fuel category to MWh using the standard DUKES/IEA factor of 1 toe = 11.63 MWh, for comparison against renewable generation (also in MWh). The consumption-by-fuel chart displays all fuels in ktoe, DESNZ's native unit.",
   "note_industrial_consumption": "DESNZ's energy consumption dataset counts every unit of fuel burned within a local authority's boundary, including fuel used by large industrial sites (e.g. oil refining) to make products that are then consumed elsewhere \u2014 it measures fuel burned on-site, not fuel used by local residents and businesses. DESNZ's emissions statistics attribute CO2 by point-source location under separate rules, and don't necessarily scale with this consumption total in the same way. So a local authority with a large single industrial site (New Forest's oil refining is the clearest example in this dataset) can show a consumption total that looks disproportionately high next to its emissions total, without either figure being wrong \u2014 they're measuring different things. The consumption chart's \"by sector\" view (Domestic / Transport / Industrial, Commercial and other) exists to make this visible: a high \"Industrial, Commercial and other\" share relative to Domestic and Transport is the signal that a large non-household energy user, rather than local demand, is driving the area's total.",
-  "generated": "2026-09-10"
+  "generated": "2026-12-22"
  },
  "regions": {
   "hampshire-solent": {
    "name": "Hampshire and the Solent",
    "generation": {
     "2014": {
-     "total_mwh": 385639.062,
+     "total_mwh": 385639.06,
      "by_technology_mwh": {
-      "Solar": 223204.421,
-      "Wind": 3385.869,
-      "Hydro": 37.891,
-      "Bioenergy & waste": 159010.881,
-      "Other": 0.001
+      "Solar": 223204.41,
+      "Wind": 3385.88,
+      "Hydro": 37.9,
+      "Bioenergy & waste": 159010.88,
+      "Other": 0.01
      }
     },
     "2015": {
-     "total_mwh": 663603.822,
+     "total_mwh": 663603.84,
      "by_technology_mwh": {
-      "Solar": 336014.493,
-      "Wind": 3013.403,
-      "Hydro": 41.834,
+      "Solar": 336014.51,
+      "Wind": 3013.39,
+      "Hydro": 41.83,
       "Bioenergy & waste": 324534.09,
-      "Other": 0.003
+      "Other": 0.02
      }
     },
     "2016": {
-     "total_mwh": 639373.277,
+     "total_mwh": 639373.28,
      "by_technology_mwh": {
-      "Solar": 496036.599,
-      "Wind": 174.333,
-      "Hydro": 86.361,
-      "Bioenergy & waste": 143075.983,
-      "Other": 0.002
+      "Solar": 496036.61,
+      "Wind": 174.34,
+      "Hydro": 86.36,
+      "Bioenergy & waste": 143075.98,
+      "Other": 0.0
      }
     },
     "2017": {
-     "total_mwh": 672482.034,
+     "total_mwh": 672482.02,
      "by_technology_mwh": {
-      "Solar": 532016.554,
-      "Wind": 194.855,
-      "Hydro": 118.568,
-      "Bioenergy & waste": 140152.056,
-      "Other": 0.002
+      "Solar": 532016.55,
+      "Wind": 194.86,
+      "Hydro": 118.57,
+      "Bioenergy & waste": 140152.06,
+      "Other": 0.0
      }
     },
     "2018": {
-     "total_mwh": 747954.461,
+     "total_mwh": 747954.46,
      "by_technology_mwh": {
-      "Solar": 593471.222,
-      "Wind": 1969.338,
-      "Hydro": 125.598,
-      "Bioenergy & waste": 152388.302,
-      "Other": 0.002
+      "Solar": 593471.23,
+      "Wind": 1969.33,
+      "Hydro": 125.6,
+      "Bioenergy & waste": 152388.29,
+      "Other": 0.02
      }
     },
     "2019": {
-     "total_mwh": 656305.727,
+     "total_mwh": 656305.73,
      "by_technology_mwh": {
-      "Solar": 587182.299,
+      "Solar": 587182.28,
       "Wind": 65.21,
-      "Hydro": 135.116,
-      "Bioenergy & waste": 68923.103,
-      "Other": 0.0
+      "Hydro": 135.12,
+      "Bioenergy & waste": 68923.1,
+      "Other": 0.02
      }
     },
     "2020": {
-     "total_mwh": 668274.993,
+     "total_mwh": 683670.86,
      "by_technology_mwh": {
-      "Solar": 600129.134,
-      "Wind": 77.229,
-      "Hydro": 147.128,
-      "Bioenergy & waste": 67921.504,
-      "Other": 0.0
+      "Solar": 615529.38,
+      "Wind": 72.84,
+      "Hydro": 147.13,
+      "Bioenergy & waste": 67921.5,
+      "Other": 0.01
      }
     },
     "2021": {
-     "total_mwh": 625932.778,
+     "total_mwh": 620534.72,
      "by_technology_mwh": {
-      "Solar": 556067.591,
-      "Wind": 58.865,
-      "Hydro": 118.791,
-      "Bioenergy & waste": 69687.534,
+      "Solar": 550669.54,
+      "Wind": 58.87,
+      "Hydro": 118.79,
+      "Bioenergy & waste": 69687.53,
       "Other": 0.0
      }
     },
     "2022": {
-     "total_mwh": 686697.53,
+     "total_mwh": 681809.43,
      "by_technology_mwh": {
-      "Solar": 620452.097,
-      "Wind": 45.139,
-      "Hydro": 85.245,
-      "Bioenergy & waste": 66115.049,
-      "Other": 0.0
+      "Solar": 615392.81,
+      "Wind": 45.14,
+      "Hydro": 85.24,
+      "Bioenergy & waste": 66286.23,
+      "Other": 0.01
      }
     },
     "2023": {
-     "total_mwh": 692970.008,
+     "total_mwh": 741725.59,
      "by_technology_mwh": {
-      "Solar": 620829.33,
-      "Wind": 48.566,
-      "Hydro": 111.35,
-      "Bioenergy & waste": 71980.762,
+      "Solar": 668640.86,
+      "Wind": 50.06,
+      "Hydro": 97.55,
+      "Bioenergy & waste": 72937.14,
       "Other": 0.0
      }
     },
     "2024": {
-     "total_mwh": 693115.841,
+     "total_mwh": 753550.03,
      "by_technology_mwh": {
-      "Solar": 624294.48,
-      "Wind": 47.253,
-      "Hydro": 134.296,
-      "Bioenergy & waste": 68639.812,
+      "Solar": 685257.77,
+      "Wind": 44.99,
+      "Hydro": 83.27,
+      "Bioenergy & waste": 68164.01,
       "Other": 0.0
+     }
+    },
+    "2025": {
+     "total_mwh": 904720.52,
+     "by_technology_mwh": {
+      "Solar": 836773.47,
+      "Wind": 50.61,
+      "Hydro": 143.88,
+      "Bioenergy & waste": 67752.56,
+      "Other": 0.01
      }
     }
    },
@@ -654,12 +665,12 @@ window.MHE_ENERGY_DATA = {
    "name": "North Hampshire",
    "generation": {
     "2014": {
-     "total_mwh": 43770.693,
+     "total_mwh": 43770.69,
      "by_technology_mwh": {
-      "Solar": 17059.546,
-      "Wind": 2092.584,
+      "Solar": 17059.54,
+      "Wind": 2092.59,
       "Hydro": 0.0,
-      "Bioenergy & waste": 24618.564,
+      "Bioenergy & waste": 24618.57,
       "Other": 0.0
      }
     },
@@ -667,66 +678,66 @@ window.MHE_ENERGY_DATA = {
      "total_mwh": 91079.46,
      "by_technology_mwh": {
       "Solar": 28874.57,
-      "Wind": 2789.863,
+      "Wind": 2789.86,
       "Hydro": 0.0,
-      "Bioenergy & waste": 59415.027,
+      "Bioenergy & waste": 59415.03,
       "Other": 0.0
      }
     },
     "2016": {
-     "total_mwh": 73409.469,
+     "total_mwh": 73409.47,
      "by_technology_mwh": {
-      "Solar": 44681.412,
-      "Wind": 9.947,
+      "Solar": 44681.41,
+      "Wind": 9.95,
       "Hydro": 0.0,
-      "Bioenergy & waste": 28718.109,
-      "Other": 0.001
+      "Bioenergy & waste": 28718.11,
+      "Other": 0.0
      }
     },
     "2017": {
-     "total_mwh": 83094.774,
+     "total_mwh": 83094.77,
      "by_technology_mwh": {
-      "Solar": 48209.621,
-      "Wind": 11.118,
+      "Solar": 48209.62,
+      "Wind": 11.12,
       "Hydro": 0.0,
-      "Bioenergy & waste": 34874.036,
+      "Bioenergy & waste": 34874.04,
       "Other": 0.0
      }
     },
     "2018": {
-     "total_mwh": 91044.897,
+     "total_mwh": 91044.89,
      "by_technology_mwh": {
-      "Solar": 52659.109,
-      "Wind": 1786.143,
+      "Solar": 52659.11,
+      "Wind": 1786.14,
       "Hydro": 0.0,
-      "Bioenergy & waste": 36599.645,
+      "Bioenergy & waste": 36599.64,
       "Other": 0.0
      }
     },
     "2019": {
-     "total_mwh": 72939.773,
+     "total_mwh": 72939.77,
      "by_technology_mwh": {
-      "Solar": 52073.699,
+      "Solar": 52073.69,
       "Wind": 0.0,
       "Hydro": 0.0,
-      "Bioenergy & waste": 20866.074,
-      "Other": 0.0
+      "Bioenergy & waste": 20866.07,
+      "Other": 0.01
      }
     },
     "2020": {
-     "total_mwh": 72543.938,
+     "total_mwh": 76696.66,
      "by_technology_mwh": {
-      "Solar": 51592.517,
+      "Solar": 55745.24,
       "Wind": 0.0,
       "Hydro": 0.0,
-      "Bioenergy & waste": 20951.421,
+      "Bioenergy & waste": 20951.42,
       "Other": 0.0
      }
     },
     "2021": {
-     "total_mwh": 74309.807,
+     "total_mwh": 73601.04,
      "by_technology_mwh": {
-      "Solar": 49806.378,
+      "Solar": 49097.62,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 24503.43,
@@ -734,32 +745,42 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2022": {
-     "total_mwh": 87443.304,
+     "total_mwh": 86957.62,
      "by_technology_mwh": {
-      "Solar": 60047.445,
+      "Solar": 59616.05,
       "Wind": 0.0,
       "Hydro": 0.0,
-      "Bioenergy & waste": 27395.859,
+      "Bioenergy & waste": 27341.57,
       "Other": 0.0
      }
     },
     "2023": {
-     "total_mwh": 95648.522,
+     "total_mwh": 141437.83,
      "by_technology_mwh": {
-      "Solar": 61925.704,
+      "Solar": 106619.52,
       "Wind": 0.0,
       "Hydro": 0.0,
-      "Bioenergy & waste": 33722.818,
+      "Bioenergy & waste": 34818.32,
       "Other": 0.0
      }
     },
     "2024": {
-     "total_mwh": 92049.687,
+     "total_mwh": 145022.28,
      "by_technology_mwh": {
-      "Solar": 58096.237,
+      "Solar": 111551.87,
       "Wind": 0.0,
       "Hydro": 0.0,
-      "Bioenergy & waste": 33953.45,
+      "Bioenergy & waste": 33470.41,
+      "Other": 0.0
+     }
+    },
+    "2025": {
+     "total_mwh": 169896.9,
+     "by_technology_mwh": {
+      "Solar": 135874.91,
+      "Wind": 0.0,
+      "Hydro": 0.0,
+      "Bioenergy & waste": 34021.99,
       "Other": 0.0
      }
     }
@@ -1111,456 +1132,466 @@ window.MHE_ENERGY_DATA = {
    "name": "Mid-Hampshire",
    "generation": {
     "2014": {
-     "total_mwh": 128723.237,
+     "total_mwh": 160303.944,
      "by_technology_mwh": {
-      "Solar": 89479.382,
-      "Wind": 1122.79,
-      "Hydro": 36.114,
-      "Bioenergy & waste": 38084.95,
-      "Other": 0.001
+      "Solar": 101229.122,
+      "Wind": 1127.943,
+      "Hydro": 36.122,
+      "Bioenergy & waste": 57910.766,
+      "Other": 0.0
      }
     },
     "2015": {
-     "total_mwh": 241243.017,
+     "total_mwh": 301305.317,
      "by_technology_mwh": {
-      "Solar": 160093.268,
-      "Wind": 168.549,
-      "Hydro": 40.013,
-      "Bioenergy & waste": 80941.184,
-      "Other": 0.002
+      "Solar": 173505.687,
+      "Wind": 174.411,
+      "Hydro": 40.009,
+      "Bioenergy & waste": 127585.192,
+      "Other": 0.018
      }
     },
     "2016": {
-     "total_mwh": 298727.903,
+     "total_mwh": 328715.693,
      "by_technology_mwh": {
-      "Solar": 265792.944,
-      "Wind": 133.931,
-      "Hydro": 83.53,
-      "Bioenergy & waste": 32717.498,
+      "Solar": 279973.805,
+      "Wind": 138.595,
+      "Hydro": 83.528,
+      "Bioenergy & waste": 48519.765,
       "Other": 0.0
      }
     },
     "2017": {
-     "total_mwh": 323526.245,
+     "total_mwh": 351333.799,
      "by_technology_mwh": {
-      "Solar": 294098.117,
-      "Wind": 149.697,
-      "Hydro": 114.843,
-      "Bioenergy & waste": 29163.587,
-      "Other": 0.001
-     }
-    },
-    "2018": {
-     "total_mwh": 356891.423,
-     "by_technology_mwh": {
-      "Solar": 322943.06,
-      "Wind": 140.576,
-      "Hydro": 121.792,
-      "Bioenergy & waste": 33685.996,
-      "Other": 0.001
-     }
-    },
-    "2019": {
-     "total_mwh": 338322.567,
-     "by_technology_mwh": {
-      "Solar": 316928.289,
-      "Wind": 42.475,
-      "Hydro": 132.042,
-      "Bioenergy & waste": 21219.76,
+      "Solar": 308434.219,
+      "Wind": 154.905,
+      "Hydro": 114.845,
+      "Bioenergy & waste": 42629.83,
       "Other": 0.0
      }
     },
-    "2020": {
-     "total_mwh": 347207.061,
+    "2018": {
+     "total_mwh": 388888.181,
      "by_technology_mwh": {
-      "Solar": 325790.7,
-      "Wind": 50.304,
-      "Hydro": 143.781,
-      "Bioenergy & waste": 21222.277,
+      "Solar": 339046.124,
+      "Wind": 145.467,
+      "Hydro": 121.794,
+      "Bioenergy & waste": 49574.796,
+      "Other": 0.01
+     }
+    },
+    "2019": {
+     "total_mwh": 367544.004,
+     "by_technology_mwh": {
+      "Solar": 332561.283,
+      "Wind": 42.474,
+      "Hydro": 132.046,
+      "Bioenergy & waste": 34808.19,
+      "Other": 0.01
+     }
+    },
+    "2020": {
+     "total_mwh": 377715.787,
+     "by_technology_mwh": {
+      "Solar": 342712.237,
+      "Wind": 47.447,
+      "Hydro": 143.783,
+      "Bioenergy & waste": 34812.32,
       "Other": 0.0
      }
     },
     "2021": {
-     "total_mwh": 318177.942,
+     "total_mwh": 344028.033,
      "by_technology_mwh": {
-      "Solar": 297864.443,
-      "Wind": 38.342,
-      "Hydro": 116.089,
-      "Bioenergy & waste": 20159.069,
+      "Solar": 310805.33,
+      "Wind": 38.345,
+      "Hydro": 116.088,
+      "Bioenergy & waste": 33068.27,
       "Other": 0.0
      }
     },
     "2022": {
-     "total_mwh": 341147.789,
+     "total_mwh": 366758.917,
      "by_technology_mwh": {
-      "Solar": 323559.22,
+      "Solar": 337803.014,
       "Wind": 29.402,
-      "Hydro": 83.306,
-      "Bioenergy & waste": 17475.861,
-      "Other": 0.0
+      "Hydro": 83.301,
+      "Bioenergy & waste": 28843.19,
+      "Other": 0.01
      }
     },
     "2023": {
-     "total_mwh": 335736.123,
+     "total_mwh": 378812.719,
      "by_technology_mwh": {
-      "Solar": 317985.055,
-      "Wind": 31.634,
-      "Hydro": 108.817,
-      "Bioenergy & waste": 17610.616,
+      "Solar": 349905.74,
+      "Wind": 32.608,
+      "Hydro": 95.331,
+      "Bioenergy & waste": 28779.05,
       "Other": 0.0
      }
     },
     "2024": {
-     "total_mwh": 350924.164,
+     "total_mwh": 390605.217,
      "by_technology_mwh": {
-      "Solar": 335193.255,
-      "Wind": 30.779,
-      "Hydro": 131.242,
-      "Bioenergy & waste": 15568.888,
+      "Solar": 364950.195,
+      "Wind": 29.305,
+      "Hydro": 81.376,
+      "Bioenergy & waste": 25544.35,
       "Other": 0.0
+     }
+    },
+    "2025": {
+     "total_mwh": 460887.354,
+     "by_technology_mwh": {
+      "Solar": 435491.354,
+      "Wind": 32.963,
+      "Hydro": 140.607,
+      "Bioenergy & waste": 25222.43,
+      "Other": 0.009
      }
     }
    },
    "consumption": {
     "2005": {
-     "electricity_consumption_mwh": 2095489.603,
+     "electricity_consumption_mwh": 2432403.037,
      "fuels_ktoe": {
-      "Coal": 7.5799,
-      "Manufactured fuels": 128.3163,
-      "Petroleum": 1306.4716,
-      "Gas": 323.7354,
-      "Electricity": 180.1797,
-      "Bioenergy and wastes": 8.5442
+      "Coal": 8.5921,
+      "Manufactured fuels": 208.7253,
+      "Petroleum": 1854.8031,
+      "Gas": 386.1591,
+      "Electricity": 209.149,
+      "Bioenergy and wastes": 10.048
      },
      "sector_ktoe": {
-      "Domestic": 348.5582,
-      "Transport": 468.897,
-      "Industrial, Commercial and other": 1137.3718
+      "Domestic": 407.8615,
+      "Transport": 532.6222,
+      "Industrial, Commercial and other": 1736.9928
      },
-     "all_fuels_ktoe": 1954.827
+     "all_fuels_ktoe": 2677.4766
     },
     "2006": {
-     "electricity_consumption_mwh": 2041739.948,
+     "electricity_consumption_mwh": 2359530.385,
      "fuels_ktoe": {
-      "Coal": 7.1037,
-      "Manufactured fuels": 121.1903,
-      "Petroleum": 1220.2816,
-      "Gas": 296.3962,
-      "Electricity": 175.558,
-      "Bioenergy and wastes": 11.0997
+      "Coal": 8.0073,
+      "Manufactured fuels": 197.1551,
+      "Petroleum": 1712.3886,
+      "Gas": 348.5479,
+      "Electricity": 202.8831,
+      "Bioenergy and wastes": 12.9003
      },
      "sector_ktoe": {
-      "Domestic": 346.1247,
-      "Transport": 475.9581,
-      "Industrial, Commercial and other": 1009.5461
+      "Domestic": 404.0204,
+      "Transport": 541.5896,
+      "Industrial, Commercial and other": 1536.2713
      },
-     "all_fuels_ktoe": 1831.629
+     "all_fuels_ktoe": 2481.8814
     },
     "2007": {
-     "electricity_consumption_mwh": 2018206.514,
+     "electricity_consumption_mwh": 2329981.289,
      "fuels_ktoe": {
-      "Coal": 6.9735,
-      "Manufactured fuels": 127.1093,
-      "Petroleum": 1204.6396,
-      "Gas": 286.4799,
-      "Electricity": 173.5345,
-      "Bioenergy and wastes": 11.6592
+      "Coal": 7.9061,
+      "Manufactured fuels": 206.8779,
+      "Petroleum": 1685.4339,
+      "Gas": 337.9824,
+      "Electricity": 200.3423,
+      "Bioenergy and wastes": 13.5138
      },
      "sector_ktoe": {
-      "Domestic": 335.6295,
-      "Transport": 482.3871,
-      "Industrial, Commercial and other": 992.3786
+      "Domestic": 391.887,
+      "Transport": 548.0709,
+      "Industrial, Commercial and other": 1512.0978
      },
-     "all_fuels_ktoe": 1810.3952
+     "all_fuels_ktoe": 2452.0557
     },
     "2008": {
-     "electricity_consumption_mwh": 2021237.61,
+     "electricity_consumption_mwh": 2335409.569,
      "fuels_ktoe": {
-      "Coal": 7.7243,
-      "Manufactured fuels": 134.3063,
-      "Petroleum": 1076.7582,
-      "Gas": 271.2702,
-      "Electricity": 173.7952,
-      "Bioenergy and wastes": 16.82
+      "Coal": 8.6924,
+      "Manufactured fuels": 218.4787,
+      "Petroleum": 1483.8043,
+      "Gas": 318.0456,
+      "Electricity": 200.8091,
+      "Bioenergy and wastes": 19.304
      },
      "sector_ktoe": {
-      "Domestic": 328.0282,
-      "Transport": 476.6309,
-      "Industrial, Commercial and other": 876.0137
+      "Domestic": 382.6035,
+      "Transport": 542.6233,
+      "Industrial, Commercial and other": 1323.9054
      },
-     "all_fuels_ktoe": 1680.6728
+     "all_fuels_ktoe": 2249.1323
     },
     "2009": {
-     "electricity_consumption_mwh": 2012985.608,
+     "electricity_consumption_mwh": 2322183.308,
      "fuels_ktoe": {
-      "Coal": 8.4379,
-      "Manufactured fuels": 122.5006,
-      "Petroleum": 1170.992,
-      "Gas": 250.4369,
-      "Electricity": 173.0856,
-      "Bioenergy and wastes": 18.5799
+      "Coal": 9.4589,
+      "Manufactured fuels": 199.6824,
+      "Petroleum": 1646.7432,
+      "Gas": 291.8084,
+      "Electricity": 199.6718,
+      "Bioenergy and wastes": 21.3151
      },
      "sector_ktoe": {
-      "Domestic": 309.6985,
-      "Transport": 464.9341,
-      "Industrial, Commercial and other": 969.3991
+      "Domestic": 360.8154,
+      "Transport": 528.5821,
+      "Industrial, Commercial and other": 1479.2815
      },
-     "all_fuels_ktoe": 1744.0316
+     "all_fuels_ktoe": 2368.679
     },
     "2010": {
-     "electricity_consumption_mwh": 2014748.504,
+     "electricity_consumption_mwh": 2323008.508,
      "fuels_ktoe": {
-      "Coal": 9.1068,
-      "Manufactured fuels": 128.2742,
-      "Petroleum": 1144.7666,
-      "Gas": 249.5563,
-      "Electricity": 173.2372,
-      "Bioenergy and wastes": 21.733
+      "Coal": 10.1657,
+      "Manufactured fuels": 209.021,
+      "Petroleum": 1602.1406,
+      "Gas": 290.9088,
+      "Electricity": 199.7428,
+      "Bioenergy and wastes": 24.9377
      },
      "sector_ktoe": {
-      "Domestic": 315.6903,
-      "Transport": 460.7082,
-      "Industrial, Commercial and other": 950.2755
+      "Domestic": 367.1165,
+      "Transport": 524.0683,
+      "Industrial, Commercial and other": 1445.7316
      },
-     "all_fuels_ktoe": 1726.6741
+     "all_fuels_ktoe": 2336.9165
     },
     "2011": {
-     "electricity_consumption_mwh": 1991237.648,
+     "electricity_consumption_mwh": 2298234.382,
      "fuels_ktoe": {
-      "Coal": 9.081,
-      "Manufactured fuels": 190.6685,
-      "Petroleum": 1022.673,
-      "Gas": 237.2705,
-      "Electricity": 171.2156,
-      "Bioenergy and wastes": 20.8767
+      "Coal": 10.1576,
+      "Manufactured fuels": 311.5058,
+      "Petroleum": 1410.7572,
+      "Gas": 276.2058,
+      "Electricity": 197.6126,
+      "Bioenergy and wastes": 23.958
      },
      "sector_ktoe": {
-      "Domestic": 296.9511,
-      "Transport": 456.0581,
-      "Industrial, Commercial and other": 898.7762
+      "Domestic": 345.2579,
+      "Transport": 518.7148,
+      "Industrial, Commercial and other": 1366.2242
      },
-     "all_fuels_ktoe": 1651.7853
+     "all_fuels_ktoe": 2230.1969
     },
     "2012": {
-     "electricity_consumption_mwh": 1994808.373,
+     "electricity_consumption_mwh": 2292204.377,
      "fuels_ktoe": {
-      "Coal": 8.9053,
-      "Manufactured fuels": 157.6498,
-      "Petroleum": 1024.4401,
-      "Gas": 239.7387,
-      "Electricity": 171.5226,
-      "Bioenergy and wastes": 20.4236
+      "Coal": 9.9159,
+      "Manufactured fuels": 257.1861,
+      "Petroleum": 1410.885,
+      "Gas": 278.8009,
+      "Electricity": 197.0941,
+      "Bioenergy and wastes": 23.4267
      },
      "sector_ktoe": {
-      "Domestic": 298.453,
-      "Transport": 453.4127,
-      "Industrial, Commercial and other": 870.8144
+      "Domestic": 346.9944,
+      "Transport": 513.8621,
+      "Industrial, Commercial and other": 1316.4521
      },
-     "all_fuels_ktoe": 1622.6801
+     "all_fuels_ktoe": 2177.3086
     },
     "2013": {
-     "electricity_consumption_mwh": 1984468.426,
+     "electricity_consumption_mwh": 2281831.672,
      "fuels_ktoe": {
-      "Coal": 9.3815,
-      "Manufactured fuels": 138.5249,
-      "Petroleum": 1087.781,
-      "Gas": 237.9391,
-      "Electricity": 170.6336,
-      "Bioenergy and wastes": 22.621
+      "Coal": 10.3799,
+      "Manufactured fuels": 225.5713,
+      "Petroleum": 1513.7971,
+      "Gas": 277.801,
+      "Electricity": 196.2022,
+      "Bioenergy and wastes": 25.9177
      },
      "sector_ktoe": {
-      "Domestic": 296.1515,
-      "Transport": 455.3035,
-      "Industrial, Commercial and other": 915.426
+      "Domestic": 343.8601,
+      "Transport": 515.3717,
+      "Industrial, Commercial and other": 1390.4374
      },
-     "all_fuels_ktoe": 1666.881
+     "all_fuels_ktoe": 2249.6692
     },
     "2014": {
-     "electricity_consumption_mwh": 1995127.439,
+     "electricity_consumption_mwh": 2300067.193,
      "fuels_ktoe": {
-      "Coal": 8.0184,
-      "Manufactured fuels": 134.0668,
-      "Petroleum": 1058.2449,
-      "Gas": 236.8621,
-      "Electricity": 171.5501,
-      "Bioenergy and wastes": 24.6712
+      "Coal": 8.8769,
+      "Manufactured fuels": 218.4765,
+      "Petroleum": 1464.8906,
+      "Gas": 276.4045,
+      "Electricity": 197.7702,
+      "Bioenergy and wastes": 28.2554
      },
      "sector_ktoe": {
-      "Domestic": 293.1791,
-      "Transport": 467.622,
-      "Industrial, Commercial and other": 872.6123
+      "Domestic": 340.5184,
+      "Transport": 530.7059,
+      "Industrial, Commercial and other": 1323.4497
      },
-     "all_fuels_ktoe": 1633.4134
+     "all_fuels_ktoe": 2194.674
     },
     "2015": {
-     "electricity_consumption_mwh": 1949730.509,
+     "electricity_consumption_mwh": 2249454.796,
      "fuels_ktoe": {
-      "Coal": 6.4096,
-      "Manufactured fuels": 129.3097,
-      "Petroleum": 1083.5196,
-      "Gas": 232.5618,
-      "Electricity": 167.6466,
-      "Bioenergy and wastes": 22.8506
+      "Coal": 7.1251,
+      "Manufactured fuels": 210.833,
+      "Petroleum": 1496.0321,
+      "Gas": 272.0139,
+      "Electricity": 193.4183,
+      "Bioenergy and wastes": 26.2304
      },
      "sector_ktoe": {
-      "Domestic": 292.0906,
-      "Transport": 478.333,
-      "Industrial, Commercial and other": 871.8743
+      "Domestic": 338.9221,
+      "Transport": 542.7366,
+      "Industrial, Commercial and other": 1323.9942
      },
-     "all_fuels_ktoe": 1642.298
+     "all_fuels_ktoe": 2205.6529
     },
     "2016": {
-     "electricity_consumption_mwh": 1884209.483,
+     "electricity_consumption_mwh": 2172713.458,
      "fuels_ktoe": {
-      "Coal": 6.2169,
-      "Manufactured fuels": 126.0334,
-      "Petroleum": 1072.706,
-      "Gas": 233.1407,
-      "Electricity": 162.0129,
-      "Bioenergy and wastes": 24.7339
+      "Coal": 6.9331,
+      "Manufactured fuels": 205.4746,
+      "Petroleum": 1475.4424,
+      "Gas": 271.4419,
+      "Electricity": 186.8197,
+      "Bioenergy and wastes": 28.3604
      },
      "sector_ktoe": {
-      "Domestic": 293.3437,
-      "Transport": 487.009,
-      "Industrial, Commercial and other": 844.4909
+      "Domestic": 340.1145,
+      "Transport": 552.5699,
+      "Industrial, Commercial and other": 1281.7878
      },
-     "all_fuels_ktoe": 1624.8437
+     "all_fuels_ktoe": 2174.4722
     },
     "2017": {
-     "electricity_consumption_mwh": 1913845.892,
+     "electricity_consumption_mwh": 2206822.157,
      "fuels_ktoe": {
-      "Coal": 5.3465,
-      "Manufactured fuels": 125.2394,
-      "Petroleum": 1071.5729,
-      "Gas": 232.4126,
-      "Electricity": 164.5611,
-      "Bioenergy and wastes": 25.3715
+      "Coal": 6.0001,
+      "Manufactured fuels": 203.9866,
+      "Petroleum": 1471.7087,
+      "Gas": 271.164,
+      "Electricity": 189.7526,
+      "Bioenergy and wastes": 29.0024
      },
      "sector_ktoe": {
-      "Domestic": 295.3106,
-      "Transport": 490.9836,
-      "Industrial, Commercial and other": 838.2099
+      "Domestic": 342.3897,
+      "Transport": 556.5683,
+      "Industrial, Commercial and other": 1272.6565
      },
-     "all_fuels_ktoe": 1624.5041
+     "all_fuels_ktoe": 2171.6144
     },
     "2018": {
-     "electricity_consumption_mwh": 1904055.136,
+     "electricity_consumption_mwh": 2199292.099,
      "fuels_ktoe": {
-      "Coal": 5.3085,
-      "Manufactured fuels": 100.9797,
-      "Petroleum": 1077.4299,
-      "Gas": 247.0134,
-      "Electricity": 163.7193,
-      "Bioenergy and wastes": 31.8546
+      "Coal": 5.9543,
+      "Manufactured fuels": 164.4084,
+      "Petroleum": 1486.5188,
+      "Gas": 286.1019,
+      "Electricity": 189.1051,
+      "Bioenergy and wastes": 36.2787
      },
      "sector_ktoe": {
-      "Domestic": 297.2502,
-      "Transport": 486.5519,
-      "Industrial, Commercial and other": 842.5033
+      "Domestic": 344.3504,
+      "Transport": 551.4931,
+      "Industrial, Commercial and other": 1272.5237
      },
-     "all_fuels_ktoe": 1626.3055
+     "all_fuels_ktoe": 2168.3672
     },
     "2019": {
-     "electricity_consumption_mwh": 1875684.049,
+     "electricity_consumption_mwh": 2166697.428,
      "fuels_ktoe": {
-      "Coal": 4.9048,
-      "Manufactured fuels": 134.8133,
-      "Petroleum": 1043.1131,
-      "Gas": 240.2332,
-      "Electricity": 161.2798,
-      "Bioenergy and wastes": 37.7292
+      "Coal": 5.5056,
+      "Manufactured fuels": 219.9369,
+      "Petroleum": 1433.4087,
+      "Gas": 278.9125,
+      "Electricity": 186.3024,
+      "Bioenergy and wastes": 42.8574
      },
      "sector_ktoe": {
-      "Domestic": 298.6459,
-      "Transport": 483.7868,
-      "Industrial, Commercial and other": 839.6406
+      "Domestic": 345.8138,
+      "Transport": 547.2708,
+      "Industrial, Commercial and other": 1273.8389
      },
-     "all_fuels_ktoe": 1622.0733
+     "all_fuels_ktoe": 2166.9235
     },
     "2020": {
-     "electricity_consumption_mwh": 1817222.778,
+     "electricity_consumption_mwh": 2100972.114,
      "fuels_ktoe": {
-      "Coal": 4.6157,
-      "Manufactured fuels": 113.4117,
-      "Petroleum": 865.6487,
-      "Gas": 244.6124,
-      "Electricity": 156.253,
-      "Bioenergy and wastes": 37.3275
+      "Coal": 5.1901,
+      "Manufactured fuels": 184.9496,
+      "Petroleum": 1194.8802,
+      "Gas": 284.1615,
+      "Electricity": 180.6511,
+      "Bioenergy and wastes": 42.3749
      },
      "sector_ktoe": {
-      "Domestic": 308.0381,
-      "Transport": 380.493,
-      "Industrial, Commercial and other": 733.338
+      "Domestic": 356.4004,
+      "Transport": 431.783,
+      "Industrial, Commercial and other": 1104.024
      },
-     "all_fuels_ktoe": 1421.869
+     "all_fuels_ktoe": 1892.2074
     },
     "2021": {
-     "electricity_consumption_mwh": 1812714.164,
+     "electricity_consumption_mwh": 2094257.509,
      "fuels_ktoe": {
-      "Coal": 4.9152,
-      "Manufactured fuels": 112.1208,
-      "Petroleum": 960.1782,
-      "Gas": 236.0219,
-      "Electricity": 155.8654,
-      "Bioenergy and wastes": 37.8704
+      "Coal": 5.5232,
+      "Manufactured fuels": 182.8605,
+      "Petroleum": 1327.989,
+      "Gas": 273.745,
+      "Electricity": 180.0737,
+      "Bioenergy and wastes": 42.939
      },
      "sector_ktoe": {
-      "Domestic": 295.2083,
-      "Transport": 421.4478,
-      "Industrial, Commercial and other": 790.3157
+      "Domestic": 341.0365,
+      "Transport": 477.6947,
+      "Industrial, Commercial and other": 1194.3992
      },
-     "all_fuels_ktoe": 1506.9718
+     "all_fuels_ktoe": 2013.1304
     },
     "2022": {
-     "electricity_consumption_mwh": 1742975.835,
+     "electricity_consumption_mwh": 2009870.507,
      "fuels_ktoe": {
-      "Coal": 4.5392,
-      "Manufactured fuels": 119.1447,
-      "Petroleum": 1024.8909,
-      "Gas": 210.7164,
-      "Electricity": 149.8689,
-      "Bioenergy and wastes": 44.2313
+      "Coal": 5.0959,
+      "Manufactured fuels": 194.2231,
+      "Petroleum": 1432.6818,
+      "Gas": 243.9334,
+      "Electricity": 172.8178,
+      "Bioenergy and wastes": 49.9753
      },
      "sector_ktoe": {
-      "Domestic": 262.5052,
-      "Transport": 444.3088,
-      "Industrial, Commercial and other": 846.5774
+      "Domestic": 303.1265,
+      "Transport": 502.3874,
+      "Industrial, Commercial and other": 1293.2133
      },
-     "all_fuels_ktoe": 1553.3914
+     "all_fuels_ktoe": 2098.7272
     },
     "2023": {
-     "electricity_consumption_mwh": 1740820.142,
+     "electricity_consumption_mwh": 2003876.94,
      "fuels_ktoe": {
-      "Coal": 3.4105,
-      "Manufactured fuels": 115.6259,
-      "Petroleum": 1000.7179,
-      "Gas": 208.2572,
-      "Electricity": 149.6836,
-      "Bioenergy and wastes": 48.079
+      "Coal": 3.7588,
+      "Manufactured fuels": 188.449,
+      "Petroleum": 1392.0736,
+      "Gas": 241.797,
+      "Electricity": 172.3024,
+      "Bioenergy and wastes": 54.2674
      },
      "sector_ktoe": {
-      "Domestic": 267.1008,
-      "Transport": 443.1172,
-      "Industrial, Commercial and other": 815.5562
+      "Domestic": 308.3085,
+      "Transport": 500.821,
+      "Industrial, Commercial and other": 1243.5186
      },
-     "all_fuels_ktoe": 1525.7742
+     "all_fuels_ktoe": 2052.6482
     },
     "2024": {
-     "electricity_consumption_mwh": 1729274.043,
+     "electricity_consumption_mwh": 1984680.684,
      "fuels_ktoe": {
-      "Coal": 1.6122,
-      "Manufactured fuels": 105.2795,
-      "Petroleum": 1022.5214,
-      "Gas": 208.6508,
-      "Electricity": 148.6908,
-      "Bioenergy and wastes": 45.3695
+      "Coal": 1.7769,
+      "Manufactured fuels": 171.4739,
+      "Petroleum": 1423.253,
+      "Gas": 241.2093,
+      "Electricity": 170.6518,
+      "Bioenergy and wastes": 51.1688
      },
      "sector_ktoe": {
-      "Domestic": 271.2042,
-      "Transport": 441.1811,
-      "Industrial, Commercial and other": 819.7388
+      "Domestic": 312.3217,
+      "Transport": 498.6499,
+      "Industrial, Commercial and other": 1248.562
      },
-     "all_fuels_ktoe": 1532.1242
+     "all_fuels_ktoe": 2059.5336
     }
    }
   },
@@ -1568,29 +1599,29 @@ window.MHE_ENERGY_DATA = {
    "name": "South East Hampshire",
    "generation": {
     "2014": {
-     "total_mwh": 70620.016,
+     "total_mwh": 70620.01,
      "by_technology_mwh": {
-      "Solar": 34865.967,
+      "Solar": 34865.958,
       "Wind": 6.554,
       "Hydro": 0.629,
-      "Bioenergy & waste": 35746.866,
+      "Bioenergy & waste": 35746.87,
       "Other": 0.0
      }
     },
     "2015": {
-     "total_mwh": 143337.048,
+     "total_mwh": 143337.062,
      "by_technology_mwh": {
-      "Solar": 46291.686,
+      "Solar": 46291.699,
       "Wind": 7.472,
       "Hydro": 0.73,
       "Bioenergy & waste": 97037.16,
-      "Other": 0.0
+      "Other": 0.002
      }
     },
     "2016": {
-     "total_mwh": 75857.273,
+     "total_mwh": 75857.277,
      "by_technology_mwh": {
-      "Solar": 50552.592,
+      "Solar": 50552.596,
       "Wind": 5.937,
       "Hydro": 1.743,
       "Bioenergy & waste": 25297.0,
@@ -1598,9 +1629,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2017": {
-     "total_mwh": 76727.818,
+     "total_mwh": 76727.814,
      "by_technology_mwh": {
-      "Solar": 52039.311,
+      "Solar": 52039.308,
       "Wind": 6.636,
       "Hydro": 2.435,
       "Bioenergy & waste": 24679.435,
@@ -1608,9 +1639,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2018": {
-     "total_mwh": 84063.465,
+     "total_mwh": 84063.467,
      "by_technology_mwh": {
-      "Solar": 58964.364,
+      "Solar": 58964.366,
       "Wind": 6.232,
       "Hydro": 2.615,
       "Bioenergy & waste": 25090.254,
@@ -1618,9 +1649,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2019": {
-     "total_mwh": 60538.233,
+     "total_mwh": 60538.236,
      "by_technology_mwh": {
-      "Solar": 60535.16,
+      "Solar": 60535.162,
       "Wind": 0.0,
       "Hydro": 3.074,
       "Bioenergy & waste": 0.0,
@@ -1628,9 +1659,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2020": {
-     "total_mwh": 61772.369,
+     "total_mwh": 57065.755,
      "by_technology_mwh": {
-      "Solar": 61769.022,
+      "Solar": 57062.408,
       "Wind": 0.0,
       "Hydro": 3.347,
       "Bioenergy & waste": 0.0,
@@ -1638,9 +1669,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2021": {
-     "total_mwh": 59490.653,
+     "total_mwh": 58409.303,
      "by_technology_mwh": {
-      "Solar": 59487.951,
+      "Solar": 58406.601,
       "Wind": 0.0,
       "Hydro": 2.702,
       "Bioenergy & waste": 0.0,
@@ -1648,9 +1679,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2022": {
-     "total_mwh": 71002.464,
+     "total_mwh": 70277.911,
      "by_technology_mwh": {
-      "Solar": 71000.525,
+      "Solar": 70275.972,
       "Wind": 0.0,
       "Hydro": 1.939,
       "Bioenergy & waste": 0.0,
@@ -1658,21 +1689,31 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2023": {
-     "total_mwh": 73937.109,
+     "total_mwh": 70011.486,
      "by_technology_mwh": {
-      "Solar": 73934.576,
+      "Solar": 70009.267,
       "Wind": 0.0,
-      "Hydro": 2.533,
+      "Hydro": 2.219,
       "Bioenergy & waste": 0.0,
       "Other": 0.0
      }
     },
     "2024": {
-     "total_mwh": 70792.565,
+     "total_mwh": 69188.302,
      "by_technology_mwh": {
-      "Solar": 70789.511,
+      "Solar": 69186.407,
       "Wind": 0.0,
-      "Hydro": 3.055,
+      "Hydro": 1.894,
+      "Bioenergy & waste": 0.0,
+      "Other": 0.0
+     }
+    },
+    "2025": {
+     "total_mwh": 93048.048,
+     "by_technology_mwh": {
+      "Solar": 93044.775,
+      "Wind": 0.0,
+      "Hydro": 3.273,
       "Bioenergy & waste": 0.0,
       "Other": 0.0
      }
@@ -2025,456 +2066,466 @@ window.MHE_ENERGY_DATA = {
    "name": "South West Hampshire",
    "generation": {
     "2014": {
-     "total_mwh": 81913.959,
+     "total_mwh": 50333.256,
      "by_technology_mwh": {
-      "Solar": 32535.569,
-      "Wind": 147.188,
-      "Hydro": 1.148,
-      "Bioenergy & waste": 49230.053,
-      "Other": 0.0
+      "Solar": 20785.83,
+      "Wind": 142.043,
+      "Hydro": 1.149,
+      "Bioenergy & waste": 29404.224,
+      "Other": 0.01
      }
     },
     "2015": {
-     "total_mwh": 112889.334,
+     "total_mwh": 52827.041,
      "by_technology_mwh": {
-      "Solar": 39048.174,
-      "Wind": 28.416,
+      "Solar": 25635.764,
+      "Wind": 22.548,
       "Hydro": 1.091,
-      "Bioenergy & waste": 73811.653,
-      "Other": 0.001
+      "Bioenergy & waste": 27167.638,
+      "Other": 0.0
      }
     },
     "2016": {
-     "total_mwh": 94613.766,
+     "total_mwh": 64625.971,
      "by_technology_mwh": {
-      "Solar": 51967.241,
-      "Wind": 9.338,
+      "Solar": 37786.389,
+      "Wind": 4.678,
       "Hydro": 1.088,
-      "Bioenergy & waste": 42636.098,
-      "Other": 0.001
+      "Bioenergy & waste": 26833.825,
+      "Other": 0.0
      }
     },
     "2017": {
-     "total_mwh": 92333.543,
+     "total_mwh": 64525.987,
      "by_technology_mwh": {
-      "Solar": 54712.19,
-      "Wind": 10.437,
+      "Solar": 40376.083,
+      "Wind": 5.229,
       "Hydro": 1.29,
-      "Bioenergy & waste": 37609.627,
+      "Bioenergy & waste": 24143.385,
       "Other": 0.0
      }
     },
     "2018": {
-     "total_mwh": 103606.344,
+     "total_mwh": 71609.592,
      "by_technology_mwh": {
-      "Solar": 66382.917,
-      "Wind": 20.455,
+      "Solar": 50279.86,
+      "Wind": 15.56,
       "Hydro": 1.191,
-      "Bioenergy & waste": 37201.78,
+      "Bioenergy & waste": 21312.981,
       "Other": 0.0
      }
     },
     "2019": {
-     "total_mwh": 93762.114,
+     "total_mwh": 64540.681,
      "by_technology_mwh": {
-      "Solar": 66919.49,
+      "Solar": 51286.485,
       "Wind": 5.356,
       "Hydro": 0.0,
-      "Bioenergy & waste": 26837.269,
+      "Bioenergy & waste": 13248.84,
       "Other": 0.0
      }
     },
     "2020": {
-     "total_mwh": 95550.36,
+     "total_mwh": 60473.867,
      "by_technology_mwh": {
-      "Solar": 69796.212,
-      "Wind": 6.343,
+      "Solar": 48310.115,
+      "Wind": 5.983,
       "Hydro": 0.0,
-      "Bioenergy & waste": 25747.806,
-      "Other": 0.0
+      "Bioenergy & waste": 12157.76,
+      "Other": 0.01
      }
     },
     "2021": {
-     "total_mwh": 90226.245,
+     "total_mwh": 61189.894,
      "by_technology_mwh": {
-      "Solar": 65196.376,
+      "Solar": 49069.229,
       "Wind": 4.835,
       "Hydro": 0.0,
-      "Bioenergy & waste": 25025.035,
+      "Bioenergy & waste": 12115.83,
       "Other": 0.0
      }
     },
     "2022": {
-     "total_mwh": 94516.272,
+     "total_mwh": 66105.372,
      "by_technology_mwh": {
-      "Solar": 73269.235,
-      "Wind": 3.707,
+      "Solar": 56000.194,
+      "Wind": 3.708,
       "Hydro": 0.0,
-      "Bioenergy & waste": 21243.329,
+      "Bioenergy & waste": 10101.47,
       "Other": 0.0
      }
     },
     "2023": {
-     "total_mwh": 96322.862,
+     "total_mwh": 65365.215,
      "by_technology_mwh": {
-      "Solar": 75671.546,
-      "Wind": 3.989,
+      "Solar": 56021.333,
+      "Wind": 4.112,
       "Hydro": 0.0,
-      "Bioenergy & waste": 20647.327,
+      "Bioenergy & waste": 9339.77,
       "Other": 0.0
      }
     },
     "2024": {
-     "total_mwh": 97194.771,
+     "total_mwh": 65615.822,
      "by_technology_mwh": {
-      "Solar": 78073.417,
-      "Wind": 3.881,
+      "Solar": 56462.878,
+      "Wind": 3.695,
       "Hydro": 0.0,
-      "Bioenergy & waste": 19117.473,
+      "Bioenergy & waste": 9149.25,
       "Other": 0.0
+     }
+    },
+    "2025": {
+     "total_mwh": 82007.388,
+     "by_technology_mwh": {
+      "Solar": 73495.09,
+      "Wind": 4.157,
+      "Hydro": 0.0,
+      "Bioenergy & waste": 8508.14,
+      "Other": 0.001
      }
     }
    },
    "consumption": {
     "2005": {
-     "electricity_consumption_mwh": 2222662.248,
+     "electricity_consumption_mwh": 1885748.814,
      "fuels_ktoe": {
-      "Coal": 4.7649,
-      "Manufactured fuels": 82.3459,
-      "Petroleum": 808.8312,
-      "Gas": 341.6948,
-      "Electricity": 191.1146,
-      "Bioenergy and wastes": 6.6586
+      "Coal": 3.7527,
+      "Manufactured fuels": 1.9369,
+      "Petroleum": 260.4997,
+      "Gas": 279.2711,
+      "Electricity": 162.1452,
+      "Bioenergy and wastes": 5.1548
      },
      "sector_ktoe": {
-      "Domestic": 316.6636,
-      "Transport": 276.0733,
-      "Industrial, Commercial and other": 842.6731
+      "Domestic": 257.3603,
+      "Transport": 212.348,
+      "Industrial, Commercial and other": 243.052
      },
-     "all_fuels_ktoe": 1435.4099
+     "all_fuels_ktoe": 712.7603
     },
     "2006": {
-     "electricity_consumption_mwh": 2149334.404,
+     "electricity_consumption_mwh": 1831543.967,
      "fuels_ktoe": {
-      "Coal": 4.2257,
-      "Manufactured fuels": 77.9075,
-      "Petroleum": 757.4646,
-      "Gas": 311.1711,
-      "Electricity": 184.8095,
-      "Bioenergy and wastes": 8.0793
+      "Coal": 3.322,
+      "Manufactured fuels": 1.9426,
+      "Petroleum": 265.3577,
+      "Gas": 259.0195,
+      "Electricity": 157.4844,
+      "Bioenergy and wastes": 6.2787
      },
      "sector_ktoe": {
-      "Domestic": 308.0264,
-      "Transport": 277.9742,
-      "Industrial, Commercial and other": 757.6548
+      "Domestic": 250.1308,
+      "Transport": 212.3427,
+      "Industrial, Commercial and other": 230.9296
      },
-     "all_fuels_ktoe": 1343.6554
+     "all_fuels_ktoe": 693.403
     },
     "2007": {
-     "electricity_consumption_mwh": 2048094.759,
+     "electricity_consumption_mwh": 1736319.985,
      "fuels_ktoe": {
-      "Coal": 4.2508,
-      "Manufactured fuels": 81.6144,
-      "Petroleum": 742.0527,
-      "Gas": 305.1184,
-      "Electricity": 176.1045,
-      "Bioenergy and wastes": 7.8983
+      "Coal": 3.3182,
+      "Manufactured fuels": 1.8459,
+      "Petroleum": 261.2584,
+      "Gas": 253.6159,
+      "Electricity": 149.2966,
+      "Bioenergy and wastes": 6.0436
      },
      "sector_ktoe": {
-      "Domestic": 299.9788,
-      "Transport": 280.1927,
-      "Industrial, Commercial and other": 736.8675
+      "Domestic": 243.7214,
+      "Transport": 214.5088,
+      "Industrial, Commercial and other": 217.1484
      },
-     "all_fuels_ktoe": 1317.039
+     "all_fuels_ktoe": 675.3786
     },
     "2008": {
-     "electricity_consumption_mwh": 2073984.687,
+     "electricity_consumption_mwh": 1759812.728,
      "fuels_ktoe": {
-      "Coal": 4.7029,
-      "Manufactured fuels": 86.2879,
-      "Petroleum": 648.6138,
-      "Gas": 284.0607,
-      "Electricity": 178.3306,
-      "Bioenergy and wastes": 10.3571
+      "Coal": 3.7348,
+      "Manufactured fuels": 2.1155,
+      "Petroleum": 241.5678,
+      "Gas": 237.2854,
+      "Electricity": 151.3167,
+      "Bioenergy and wastes": 7.8731
      },
      "sector_ktoe": {
-      "Domestic": 290.2087,
-      "Transport": 272.2761,
-      "Industrial, Commercial and other": 649.8668
+      "Domestic": 235.6334,
+      "Transport": 206.2836,
+      "Industrial, Commercial and other": 201.975
      },
-     "all_fuels_ktoe": 1212.3515
+     "all_fuels_ktoe": 643.892
     },
     "2009": {
-     "electricity_consumption_mwh": 1995489.327,
+     "electricity_consumption_mwh": 1686291.626,
      "fuels_ktoe": {
-      "Coal": 5.0493,
-      "Manufactured fuels": 78.6243,
-      "Petroleum": 713.0382,
-      "Gas": 264.7244,
-      "Electricity": 171.5812,
-      "Bioenergy and wastes": 11.3608
+      "Coal": 4.0283,
+      "Manufactured fuels": 1.4425,
+      "Petroleum": 237.287,
+      "Gas": 223.3529,
+      "Electricity": 144.995,
+      "Bioenergy and wastes": 8.6256
      },
      "sector_ktoe": {
-      "Domestic": 270.6729,
-      "Transport": 267.9061,
-      "Industrial, Commercial and other": 705.7996
+      "Domestic": 219.5559,
+      "Transport": 204.2581,
+      "Industrial, Commercial and other": 195.9171
      },
-     "all_fuels_ktoe": 1244.3785
+     "all_fuels_ktoe": 619.7311
     },
     "2010": {
-     "electricity_consumption_mwh": 1954264.238,
+     "electricity_consumption_mwh": 1646004.235,
      "fuels_ktoe": {
-      "Coal": 5.3611,
-      "Manufactured fuels": 82.3897,
-      "Petroleum": 694.9457,
-      "Gas": 260.8494,
-      "Electricity": 168.0365,
-      "Bioenergy and wastes": 13.3494
+      "Coal": 4.3022,
+      "Manufactured fuels": 1.6429,
+      "Petroleum": 237.5717,
+      "Gas": 219.4969,
+      "Electricity": 141.5309,
+      "Bioenergy and wastes": 10.1448
      },
      "sector_ktoe": {
-      "Domestic": 269.8303,
-      "Transport": 266.6772,
-      "Industrial, Commercial and other": 688.4243
+      "Domestic": 218.4041,
+      "Transport": 203.3171,
+      "Industrial, Commercial and other": 192.9682
      },
-     "all_fuels_ktoe": 1224.9318
+     "all_fuels_ktoe": 614.6894
     },
     "2011": {
-     "electricity_consumption_mwh": 1914724.279,
+     "electricity_consumption_mwh": 1607727.544,
      "fuels_ktoe": {
-      "Coal": 5.2137,
-      "Manufactured fuels": 122.3303,
-      "Petroleum": 622.2501,
-      "Gas": 243.8029,
-      "Electricity": 164.6367,
-      "Bioenergy and wastes": 12.769
+      "Coal": 4.1371,
+      "Manufactured fuels": 1.4931,
+      "Petroleum": 234.1659,
+      "Gas": 204.8676,
+      "Electricity": 138.2397,
+      "Bioenergy and wastes": 9.6878
      },
      "sector_ktoe": {
-      "Domestic": 254.3584,
-      "Transport": 264.4419,
-      "Industrial, Commercial and other": 652.2025
+      "Domestic": 206.0515,
+      "Transport": 201.7852,
+      "Industrial, Commercial and other": 184.7545
      },
-     "all_fuels_ktoe": 1171.0028
+     "all_fuels_ktoe": 592.5912
     },
     "2012": {
-     "electricity_consumption_mwh": 1912214.025,
+     "electricity_consumption_mwh": 1614818.021,
      "fuels_ktoe": {
-      "Coal": 5.0904,
-      "Manufactured fuels": 101.0543,
-      "Petroleum": 618.1587,
-      "Gas": 245.8383,
-      "Electricity": 164.4208,
-      "Bioenergy and wastes": 12.5843
+      "Coal": 4.0798,
+      "Manufactured fuels": 1.518,
+      "Petroleum": 231.7138,
+      "Gas": 206.7761,
+      "Electricity": 138.8494,
+      "Bioenergy and wastes": 9.5812
      },
      "sector_ktoe": {
-      "Domestic": 254.2652,
-      "Transport": 262.2357,
-      "Industrial, Commercial and other": 630.6458
+      "Domestic": 205.7239,
+      "Transport": 201.7863,
+      "Industrial, Commercial and other": 185.0081
      },
-     "all_fuels_ktoe": 1147.1468
+     "all_fuels_ktoe": 592.5183
     },
     "2013": {
-     "electricity_consumption_mwh": 1873270.024,
+     "electricity_consumption_mwh": 1575906.779,
      "fuels_ktoe": {
-      "Coal": 5.423,
-      "Manufactured fuels": 88.7681,
-      "Petroleum": 653.9703,
-      "Gas": 233.6818,
-      "Electricity": 161.0722,
-      "Bioenergy and wastes": 13.7853
+      "Coal": 4.4245,
+      "Manufactured fuels": 1.7217,
+      "Petroleum": 227.9542,
+      "Gas": 193.82,
+      "Electricity": 135.5036,
+      "Bioenergy and wastes": 10.4887
      },
      "sector_ktoe": {
-      "Domestic": 248.7462,
-      "Transport": 259.9509,
-      "Industrial, Commercial and other": 648.0036
+      "Domestic": 201.0375,
+      "Transport": 199.8828,
+      "Industrial, Commercial and other": 172.9923
      },
-     "all_fuels_ktoe": 1156.7007
+     "all_fuels_ktoe": 573.9126
     },
     "2014": {
-     "electricity_consumption_mwh": 1882955.677,
+     "electricity_consumption_mwh": 1578015.923,
      "fuels_ktoe": {
-      "Coal": 4.8711,
-      "Manufactured fuels": 85.9655,
-      "Petroleum": 640.0459,
-      "Gas": 234.7313,
-      "Electricity": 161.905,
-      "Bioenergy and wastes": 14.7961
+      "Coal": 4.0126,
+      "Manufactured fuels": 1.5558,
+      "Petroleum": 233.4003,
+      "Gas": 195.1889,
+      "Electricity": 135.6849,
+      "Bioenergy and wastes": 11.2119
      },
      "sector_ktoe": {
-      "Domestic": 247.7323,
-      "Transport": 264.5944,
-      "Industrial, Commercial and other": 629.9882
+      "Domestic": 200.393,
+      "Transport": 201.5105,
+      "Industrial, Commercial and other": 179.1509
      },
-     "all_fuels_ktoe": 1142.315
+     "all_fuels_ktoe": 581.0544
     },
     "2015": {
-     "electricity_consumption_mwh": 1839202.258,
+     "electricity_consumption_mwh": 1539477.97,
      "fuels_ktoe": {
-      "Coal": 4.0188,
-      "Manufactured fuels": 82.9134,
-      "Petroleum": 649.3255,
-      "Gas": 234.6352,
-      "Electricity": 158.1429,
-      "Bioenergy and wastes": 13.9076
+      "Coal": 3.3033,
+      "Manufactured fuels": 1.3901,
+      "Petroleum": 236.8131,
+      "Gas": 195.1831,
+      "Electricity": 132.3713,
+      "Bioenergy and wastes": 10.5278
      },
      "sector_ktoe": {
-      "Domestic": 244.5708,
-      "Transport": 269.2055,
-      "Industrial, Commercial and other": 629.1671
+      "Domestic": 197.7393,
+      "Transport": 204.802,
+      "Industrial, Commercial and other": 177.0473
      },
-     "all_fuels_ktoe": 1142.9434
+     "all_fuels_ktoe": 579.5885
     },
     "2016": {
-     "electricity_consumption_mwh": 1772961.368,
+     "electricity_consumption_mwh": 1484457.392,
      "fuels_ktoe": {
-      "Coal": 4.0477,
-      "Manufactured fuels": 80.7971,
-      "Petroleum": 637.8968,
-      "Gas": 231.0597,
-      "Electricity": 152.4472,
-      "Bioenergy and wastes": 15.0086
+      "Coal": 3.3315,
+      "Manufactured fuels": 1.3559,
+      "Petroleum": 235.1603,
+      "Gas": 192.7585,
+      "Electricity": 127.6404,
+      "Bioenergy and wastes": 11.3821
      },
      "sector_ktoe": {
-      "Domestic": 244.5647,
-      "Transport": 272.315,
-      "Industrial, Commercial and other": 604.3775
+      "Domestic": 197.7939,
+      "Transport": 206.7542,
+      "Industrial, Commercial and other": 167.0806
      },
-     "all_fuels_ktoe": 1121.2572
+     "all_fuels_ktoe": 571.6287
     },
     "2017": {
-     "electricity_consumption_mwh": 1798606.335,
+     "electricity_consumption_mwh": 1505630.07,
      "fuels_ktoe": {
-      "Coal": 3.6782,
-      "Manufactured fuels": 80.2679,
-      "Petroleum": 632.8642,
-      "Gas": 234.3702,
-      "Electricity": 154.6523,
-      "Bioenergy and wastes": 15.1506
+      "Coal": 3.0246,
+      "Manufactured fuels": 1.5207,
+      "Petroleum": 232.7283,
+      "Gas": 195.6189,
+      "Electricity": 129.4609,
+      "Bioenergy and wastes": 11.5197
      },
      "sector_ktoe": {
-      "Domestic": 247.4444,
-      "Transport": 272.1119,
-      "Industrial, Commercial and other": 601.4271
+      "Domestic": 200.3653,
+      "Transport": 206.5272,
+      "Industrial, Commercial and other": 166.9805
      },
-     "all_fuels_ktoe": 1120.9834
+     "all_fuels_ktoe": 573.8731
     },
     "2018": {
-     "electricity_consumption_mwh": 1804439.862,
+     "electricity_consumption_mwh": 1509202.898,
      "fuels_ktoe": {
-      "Coal": 3.4499,
-      "Manufactured fuels": 64.8568,
-      "Petroleum": 635.4247,
-      "Gas": 237.3959,
-      "Electricity": 155.1539,
-      "Bioenergy and wastes": 18.488
+      "Coal": 2.8042,
+      "Manufactured fuels": 1.4281,
+      "Petroleum": 226.3359,
+      "Gas": 198.3074,
+      "Electricity": 129.7681,
+      "Bioenergy and wastes": 14.0639
      },
      "sector_ktoe": {
-      "Domestic": 247.9823,
-      "Transport": 265.3036,
-      "Industrial, Commercial and other": 601.4833
+      "Domestic": 200.8821,
+      "Transport": 200.3625,
+      "Industrial, Commercial and other": 171.4629
      },
-     "all_fuels_ktoe": 1114.7692
+     "all_fuels_ktoe": 572.7075
     },
     "2019": {
-     "electricity_consumption_mwh": 1761115.456,
+     "electricity_consumption_mwh": 1470102.077,
      "fuels_ktoe": {
-      "Coal": 3.1814,
-      "Manufactured fuels": 86.427,
-      "Petroleum": 608.6614,
-      "Gas": 238.9729,
-      "Electricity": 151.4287,
-      "Bioenergy and wastes": 21.3695
+      "Coal": 2.5806,
+      "Manufactured fuels": 1.3034,
+      "Petroleum": 218.3658,
+      "Gas": 200.2936,
+      "Electricity": 126.406,
+      "Bioenergy and wastes": 16.2413
      },
      "sector_ktoe": {
-      "Domestic": 249.2323,
-      "Transport": 261.0867,
-      "Industrial, Commercial and other": 599.7218
+      "Domestic": 202.0645,
+      "Transport": 197.6027,
+      "Industrial, Commercial and other": 165.5235
      },
-     "all_fuels_ktoe": 1110.0409
+     "all_fuels_ktoe": 565.1907
     },
     "2020": {
-     "electricity_consumption_mwh": 1656363.856,
+     "electricity_consumption_mwh": 1372614.519,
      "fuels_ktoe": {
-      "Coal": 3.0183,
-      "Manufactured fuels": 72.723,
-      "Petroleum": 502.4755,
-      "Gas": 246.797,
-      "Electricity": 142.4217,
-      "Bioenergy and wastes": 21.051
+      "Coal": 2.4439,
+      "Manufactured fuels": 1.1851,
+      "Petroleum": 173.244,
+      "Gas": 207.2479,
+      "Electricity": 118.0236,
+      "Bioenergy and wastes": 16.0036
      },
      "sector_ktoe": {
-      "Domestic": 257.0644,
-      "Transport": 206.9431,
-      "Industrial, Commercial and other": 524.479
+      "Domestic": 208.7021,
+      "Transport": 155.653,
+      "Industrial, Commercial and other": 153.793
      },
-     "all_fuels_ktoe": 988.4865
+     "all_fuels_ktoe": 518.1482
     },
     "2021": {
-     "electricity_consumption_mwh": 1649885.937,
+     "electricity_consumption_mwh": 1368342.592,
      "fuels_ktoe": {
-      "Coal": 3.5035,
-      "Manufactured fuels": 71.8897,
-      "Petroleum": 549.6704,
-      "Gas": 236.7424,
-      "Electricity": 141.8647,
-      "Bioenergy and wastes": 22.5758
+      "Coal": 2.8955,
+      "Manufactured fuels": 1.1501,
+      "Petroleum": 181.8595,
+      "Gas": 199.0193,
+      "Electricity": 117.6563,
+      "Bioenergy and wastes": 17.5072
      },
      "sector_ktoe": {
-      "Domestic": 245.0027,
-      "Transport": 218.0564,
-      "Industrial, Commercial and other": 563.1874
+      "Domestic": 199.1746,
+      "Transport": 161.8095,
+      "Industrial, Commercial and other": 159.1039
      },
-     "all_fuels_ktoe": 1026.2465
+     "all_fuels_ktoe": 520.0879
     },
     "2022": {
-     "electricity_consumption_mwh": 1590291.922,
+     "electricity_consumption_mwh": 1323397.25,
      "fuels_ktoe": {
-      "Coal": 3.0286,
-      "Manufactured fuels": 76.4536,
-      "Petroleum": 593.8975,
-      "Gas": 215.9094,
-      "Electricity": 136.7405,
-      "Bioenergy and wastes": 25.3942
+      "Coal": 2.4719,
+      "Manufactured fuels": 1.3752,
+      "Petroleum": 186.1066,
+      "Gas": 182.6924,
+      "Electricity": 113.7917,
+      "Bioenergy and wastes": 19.6503
      },
      "sector_ktoe": {
-      "Domestic": 220.791,
-      "Transport": 230.5036,
-      "Industrial, Commercial and other": 600.1292
+      "Domestic": 180.1696,
+      "Transport": 172.425,
+      "Industrial, Commercial and other": 153.4934
      },
-     "all_fuels_ktoe": 1051.4238
+     "all_fuels_ktoe": 506.088
     },
     "2023": {
-     "electricity_consumption_mwh": 1597759.828,
+     "electricity_consumption_mwh": 1334703.029,
      "fuels_ktoe": {
-      "Coal": 2.1717,
-      "Manufactured fuels": 74.1539,
-      "Petroleum": 576.6688,
-      "Gas": 213.1385,
-      "Electricity": 137.3826,
-      "Bioenergy and wastes": 28.0561
+      "Coal": 1.8234,
+      "Manufactured fuels": 1.3308,
+      "Petroleum": 185.3132,
+      "Gas": 179.5987,
+      "Electricity": 114.7638,
+      "Bioenergy and wastes": 21.8677
      },
      "sector_ktoe": {
-      "Domestic": 223.5939,
-      "Transport": 229.3819,
-      "Industrial, Commercial and other": 578.5958
+      "Domestic": 182.3862,
+      "Transport": 171.678,
+      "Industrial, Commercial and other": 150.6334
      },
-     "all_fuels_ktoe": 1031.5716
+     "all_fuels_ktoe": 504.6976
     },
     "2024": {
-     "electricity_consumption_mwh": 1600140.975,
+     "electricity_consumption_mwh": 1344734.334,
      "fuels_ktoe": {
-      "Coal": 1.0417,
-      "Manufactured fuels": 67.5389,
-      "Petroleum": 586.6695,
-      "Gas": 205.8512,
-      "Electricity": 137.5874,
-      "Bioenergy and wastes": 28.588
+      "Coal": 0.877,
+      "Manufactured fuels": 1.3445,
+      "Petroleum": 185.938,
+      "Gas": 173.2927,
+      "Electricity": 115.6263,
+      "Bioenergy and wastes": 22.7887
      },
      "sector_ktoe": {
-      "Domestic": 223.0277,
-      "Transport": 226.7956,
-      "Industrial, Commercial and other": 577.4533
+      "Domestic": 181.9102,
+      "Transport": 169.3269,
+      "Industrial, Commercial and other": 148.6302
      },
-     "all_fuels_ktoe": 1027.2767
+     "all_fuels_ktoe": 499.8673
     }
    }
   },
@@ -2482,89 +2533,89 @@ window.MHE_ENERGY_DATA = {
    "name": "Isle of Wight",
    "generation": {
     "2014": {
-     "total_mwh": 60611.158,
+     "total_mwh": 60611.16,
      "by_technology_mwh": {
-      "Solar": 49263.956,
-      "Wind": 16.754,
+      "Solar": 49263.96,
+      "Wind": 16.75,
       "Hydro": 0.0,
-      "Bioenergy & waste": 11330.448,
+      "Bioenergy & waste": 11330.45,
       "Other": 0.0
      }
     },
     "2015": {
-     "total_mwh": 75054.963,
+     "total_mwh": 75054.96,
      "by_technology_mwh": {
-      "Solar": 61706.795,
-      "Wind": 19.103,
+      "Solar": 61706.79,
+      "Wind": 19.1,
       "Hydro": 0.0,
-      "Bioenergy & waste": 13329.066,
+      "Bioenergy & waste": 13329.07,
       "Other": 0.0
      }
     },
     "2016": {
-     "total_mwh": 96764.866,
+     "total_mwh": 96764.87,
      "by_technology_mwh": {
-      "Solar": 83042.409,
-      "Wind": 15.179,
+      "Solar": 83042.41,
+      "Wind": 15.18,
       "Hydro": 0.0,
-      "Bioenergy & waste": 13707.278,
+      "Bioenergy & waste": 13707.28,
       "Other": 0.0
      }
     },
     "2017": {
-     "total_mwh": 96799.654,
+     "total_mwh": 96799.65,
      "by_technology_mwh": {
-      "Solar": 82957.315,
-      "Wind": 16.966,
+      "Solar": 82957.32,
+      "Wind": 16.97,
       "Hydro": 0.0,
-      "Bioenergy & waste": 13825.372,
-      "Other": 0.001
+      "Bioenergy & waste": 13825.37,
+      "Other": 0.0
      }
     },
     "2018": {
-     "total_mwh": 112348.331,
+     "total_mwh": 112348.33,
      "by_technology_mwh": {
-      "Solar": 92521.771,
-      "Wind": 15.932,
+      "Solar": 92521.77,
+      "Wind": 15.93,
       "Hydro": 0.0,
-      "Bioenergy & waste": 19810.627,
-      "Other": 0.001
+      "Bioenergy & waste": 19810.62,
+      "Other": 0.01
      }
     },
     "2019": {
      "total_mwh": 90743.04,
      "by_technology_mwh": {
-      "Solar": 90725.661,
-      "Wind": 17.379,
+      "Solar": 90725.66,
+      "Wind": 17.38,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
       "Other": 0.0
      }
     },
     "2020": {
-     "total_mwh": 91201.265,
+     "total_mwh": 111718.79,
      "by_technology_mwh": {
-      "Solar": 91180.683,
-      "Wind": 20.582,
+      "Solar": 111699.38,
+      "Wind": 19.41,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
       "Other": 0.0
      }
     },
     "2021": {
-     "total_mwh": 83728.13,
+     "total_mwh": 83306.45,
      "by_technology_mwh": {
-      "Solar": 83712.443,
-      "Wind": 15.688,
+      "Solar": 83290.76,
+      "Wind": 15.69,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
       "Other": 0.0
      }
     },
     "2022": {
-     "total_mwh": 92587.701,
+     "total_mwh": 91709.61,
      "by_technology_mwh": {
-      "Solar": 92575.671,
+      "Solar": 91697.58,
       "Wind": 12.03,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -2572,20 +2623,30 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2023": {
-     "total_mwh": 91325.392,
+     "total_mwh": 86098.34,
      "by_technology_mwh": {
-      "Solar": 91312.449,
-      "Wind": 12.943,
+      "Solar": 86085.0,
+      "Wind": 13.34,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
       "Other": 0.0
      }
     },
     "2024": {
-     "total_mwh": 82154.654,
+     "total_mwh": 83118.41,
      "by_technology_mwh": {
-      "Solar": 82142.061,
-      "Wind": 12.593,
+      "Solar": 83106.42,
+      "Wind": 11.99,
+      "Hydro": 0.0,
+      "Bioenergy & waste": 0.0,
+      "Other": 0.0
+     }
+    },
+    "2025": {
+     "total_mwh": 98880.83,
+     "by_technology_mwh": {
+      "Solar": 98867.34,
+      "Wind": 13.49,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
       "Other": 0.0
@@ -2939,19 +3000,19 @@ window.MHE_ENERGY_DATA = {
    "name": "Portsmouth",
    "generation": {
     "2014": {
-     "total_mwh": 19179.789,
+     "total_mwh": 19179.79,
      "by_technology_mwh": {
-      "Solar": 2900.923,
+      "Solar": 2900.92,
       "Wind": 0.0,
       "Hydro": 0.0,
-      "Bioenergy & waste": 16278.866,
+      "Bioenergy & waste": 16278.87,
       "Other": 0.0
      }
     },
     "2015": {
-     "total_mwh": 82325.316,
+     "total_mwh": 82325.32,
      "by_technology_mwh": {
-      "Solar": 4825.156,
+      "Solar": 4825.16,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 77500.16,
@@ -2959,9 +3020,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2016": {
-     "total_mwh": 14176.481,
+     "total_mwh": 14176.48,
      "by_technology_mwh": {
-      "Solar": 6539.481,
+      "Solar": 6539.48,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 7637.0,
@@ -2969,9 +3030,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2017": {
-     "total_mwh": 15589.999,
+     "total_mwh": 15590.0,
      "by_technology_mwh": {
-      "Solar": 7954.999,
+      "Solar": 7955.0,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 7635.0,
@@ -2979,9 +3040,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2018": {
-     "total_mwh": 18886.568,
+     "total_mwh": 18886.57,
      "by_technology_mwh": {
-      "Solar": 9440.698,
+      "Solar": 9440.7,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 9445.87,
@@ -2989,9 +3050,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2019": {
-     "total_mwh": 10079.177,
+     "total_mwh": 10079.18,
      "by_technology_mwh": {
-      "Solar": 10079.177,
+      "Solar": 10079.18,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -2999,9 +3060,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2020": {
-     "total_mwh": 10102.581,
+     "total_mwh": 8201.51,
      "by_technology_mwh": {
-      "Solar": 10102.581,
+      "Solar": 8201.51,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -3009,9 +3070,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2021": {
-     "total_mwh": 10215.993,
+     "total_mwh": 9740.83,
      "by_technology_mwh": {
-      "Solar": 10215.993,
+      "Solar": 9740.83,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -3019,9 +3080,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2022": {
-     "total_mwh": 12651.696,
+     "total_mwh": 12497.65,
      "by_technology_mwh": {
-      "Solar": 12651.696,
+      "Solar": 12497.65,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -3029,9 +3090,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2023": {
-     "total_mwh": 13093.133,
+     "total_mwh": 11758.62,
      "by_technology_mwh": {
-      "Solar": 13093.133,
+      "Solar": 11758.62,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -3039,9 +3100,19 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2024": {
-     "total_mwh": 12135.044,
+     "total_mwh": 12652.23,
      "by_technology_mwh": {
-      "Solar": 12135.044,
+      "Solar": 12652.23,
+      "Wind": 0.0,
+      "Hydro": 0.0,
+      "Bioenergy & waste": 0.0,
+      "Other": 0.0
+     }
+    },
+    "2025": {
+     "total_mwh": 16729.81,
+     "by_technology_mwh": {
+      "Solar": 16729.81,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -3396,9 +3467,9 @@ window.MHE_ENERGY_DATA = {
    "name": "Southampton",
    "generation": {
     "2014": {
-     "total_mwh": 13576.298,
+     "total_mwh": 13576.3,
      "by_technology_mwh": {
-      "Solar": 6245.298,
+      "Solar": 6245.3,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 7331.0,
@@ -3406,9 +3477,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2015": {
-     "total_mwh": 15393.297,
+     "total_mwh": 15393.3,
      "by_technology_mwh": {
-      "Solar": 7539.297,
+      "Solar": 7539.3,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 7854.0,
@@ -3416,9 +3487,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2016": {
-     "total_mwh": 15282.171,
+     "total_mwh": 15282.17,
      "by_technology_mwh": {
-      "Solar": 8165.171,
+      "Solar": 8165.17,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 7117.0,
@@ -3426,9 +3497,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2017": {
-     "total_mwh": 15149.865,
+     "total_mwh": 15149.86,
      "by_technology_mwh": {
-      "Solar": 8537.865,
+      "Solar": 8537.86,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 6612.0,
@@ -3436,9 +3507,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2018": {
-     "total_mwh": 15138.868,
+     "total_mwh": 15138.87,
      "by_technology_mwh": {
-      "Solar": 9709.868,
+      "Solar": 9709.87,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 5429.0,
@@ -3446,9 +3517,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2019": {
-     "total_mwh": 10344.189,
+     "total_mwh": 10344.19,
      "by_technology_mwh": {
-      "Solar": 10344.189,
+      "Solar": 10344.19,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -3456,9 +3527,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2020": {
-     "total_mwh": 10352.037,
+     "total_mwh": 8237.72,
      "by_technology_mwh": {
-      "Solar": 10352.037,
+      "Solar": 8237.72,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -3466,9 +3537,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2021": {
-     "total_mwh": 10112.839,
+     "total_mwh": 9792.86,
      "by_technology_mwh": {
-      "Solar": 10112.839,
+      "Solar": 9792.86,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -3476,9 +3547,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2022": {
-     "total_mwh": 12764.112,
+     "total_mwh": 12542.87,
      "by_technology_mwh": {
-      "Solar": 12764.112,
+      "Solar": 12542.87,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -3486,9 +3557,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2023": {
-     "total_mwh": 13528.915,
+     "total_mwh": 12117.81,
      "by_technology_mwh": {
-      "Solar": 13528.915,
+      "Solar": 12117.81,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -3496,9 +3567,19 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2024": {
-     "total_mwh": 13159.681,
+     "total_mwh": 13646.35,
      "by_technology_mwh": {
-      "Solar": 13159.681,
+      "Solar": 13646.35,
+      "Wind": 0.0,
+      "Hydro": 0.0,
+      "Bioenergy & waste": 0.0,
+      "Other": 0.0
+     }
+    },
+    "2025": {
+     "total_mwh": 18779.28,
+     "by_technology_mwh": {
+      "Solar": 18779.28,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -3853,113 +3934,123 @@ window.MHE_ENERGY_DATA = {
    "name": "Hampshire",
    "generation": {
     "2014": {
-     "total_mwh": 292271.817,
+     "total_mwh": 292271.81,
      "by_technology_mwh": {
-      "Solar": 164794.244,
-      "Wind": 3369.115,
-      "Hydro": 37.891,
-      "Bioenergy & waste": 124070.567,
-      "Other": 0.001
+      "Solar": 164794.23,
+      "Wind": 3369.13,
+      "Hydro": 37.9,
+      "Bioenergy & waste": 124070.56,
+      "Other": 0.01
      }
     },
     "2015": {
-     "total_mwh": 490830.246,
+     "total_mwh": 490830.26,
      "by_technology_mwh": {
-      "Solar": 261943.245,
-      "Wind": 2994.3,
-      "Hydro": 41.834,
-      "Bioenergy & waste": 225850.864,
-      "Other": 0.003
+      "Solar": 261943.26,
+      "Wind": 2994.29,
+      "Hydro": 41.83,
+      "Bioenergy & waste": 225850.86,
+      "Other": 0.02
      }
     },
     "2016": {
-     "total_mwh": 513149.759,
+     "total_mwh": 513149.76,
      "by_technology_mwh": {
-      "Solar": 398289.538,
-      "Wind": 159.154,
-      "Hydro": 86.361,
-      "Bioenergy & waste": 114614.705,
-      "Other": 0.002
+      "Solar": 398289.55,
+      "Wind": 159.16,
+      "Hydro": 86.36,
+      "Bioenergy & waste": 114614.7,
+      "Other": 0.0
      }
     },
     "2017": {
-     "total_mwh": 544942.516,
+     "total_mwh": 544942.51,
      "by_technology_mwh": {
-      "Solar": 432566.375,
-      "Wind": 177.889,
-      "Hydro": 118.568,
-      "Bioenergy & waste": 112079.684,
-      "Other": 0.001
+      "Solar": 432566.37,
+      "Wind": 177.89,
+      "Hydro": 118.57,
+      "Bioenergy & waste": 112079.69,
+      "Other": 0.0
      }
     },
     "2018": {
-     "total_mwh": 601580.694,
+     "total_mwh": 601580.69,
      "by_technology_mwh": {
-      "Solar": 481798.885,
-      "Wind": 1953.406,
-      "Hydro": 125.598,
-      "Bioenergy & waste": 117702.805,
-      "Other": 0.001
+      "Solar": 481798.89,
+      "Wind": 1953.4,
+      "Hydro": 125.6,
+      "Bioenergy & waste": 117702.8,
+      "Other": 0.01
      }
     },
     "2019": {
-     "total_mwh": 545139.321,
+     "total_mwh": 545139.32,
      "by_technology_mwh": {
-      "Solar": 476033.272,
-      "Wind": 47.831,
-      "Hydro": 135.116,
-      "Bioenergy & waste": 68923.103,
-      "Other": 0.0
+      "Solar": 476033.25,
+      "Wind": 47.83,
+      "Hydro": 135.12,
+      "Bioenergy & waste": 68923.1,
+      "Other": 0.02
      }
     },
     "2020": {
-     "total_mwh": 556619.11,
+     "total_mwh": 555512.84,
      "by_technology_mwh": {
-      "Solar": 488493.833,
-      "Wind": 56.647,
-      "Hydro": 147.128,
-      "Bioenergy & waste": 67921.504,
-      "Other": 0.0
+      "Solar": 487390.77,
+      "Wind": 53.43,
+      "Hydro": 147.13,
+      "Bioenergy & waste": 67921.5,
+      "Other": 0.01
      }
     },
     "2021": {
-     "total_mwh": 521875.816,
+     "total_mwh": 517694.58,
      "by_technology_mwh": {
-      "Solar": 452026.316,
-      "Wind": 43.177,
-      "Hydro": 118.791,
-      "Bioenergy & waste": 69687.534,
+      "Solar": 447845.09,
+      "Wind": 43.18,
+      "Hydro": 118.79,
+      "Bioenergy & waste": 69687.53,
       "Other": 0.0
      }
     },
     "2022": {
-     "total_mwh": 568694.02,
+     "total_mwh": 565059.3,
      "by_technology_mwh": {
-      "Solar": 502460.616,
+      "Solar": 498654.71,
       "Wind": 33.11,
-      "Hydro": 85.245,
-      "Bioenergy & waste": 66115.049,
-      "Other": 0.0
+      "Hydro": 85.24,
+      "Bioenergy & waste": 66286.23,
+      "Other": 0.01
      }
     },
     "2023": {
-     "total_mwh": 575022.567,
+     "total_mwh": 631750.82,
      "by_technology_mwh": {
-      "Solar": 502894.832,
-      "Wind": 35.623,
-      "Hydro": 111.35,
-      "Bioenergy & waste": 71980.762,
+      "Solar": 558679.43,
+      "Wind": 36.72,
+      "Hydro": 97.55,
+      "Bioenergy & waste": 72937.14,
       "Other": 0.0
      }
     },
     "2024": {
-     "total_mwh": 585666.462,
+     "total_mwh": 644133.04,
      "by_technology_mwh": {
-      "Solar": 516857.694,
-      "Wind": 34.66,
-      "Hydro": 134.296,
-      "Bioenergy & waste": 68639.812,
+      "Solar": 575852.77,
+      "Wind": 33.0,
+      "Hydro": 83.27,
+      "Bioenergy & waste": 68164.01,
       "Other": 0.0
+     }
+    },
+    "2025": {
+     "total_mwh": 770330.6,
+     "by_technology_mwh": {
+      "Solar": 702397.04,
+      "Wind": 37.12,
+      "Hydro": 143.88,
+      "Bioenergy & waste": 67752.56,
+      "Other": 0.01
      }
     }
    },
@@ -4312,109 +4403,119 @@ window.MHE_ENERGY_DATA = {
     "2014": {
      "total_mwh": 23594.85,
      "by_technology_mwh": {
-      "Solar": 23488.166,
-      "Wind": 79.049,
-      "Hydro": 27.635,
+      "Solar": 23488.17,
+      "Wind": 79.05,
+      "Hydro": 27.64,
       "Bioenergy & waste": 0.0,
       "Other": 0.0
      }
     },
     "2015": {
-     "total_mwh": 69453.372,
+     "total_mwh": 69453.37,
      "by_technology_mwh": {
-      "Solar": 69331.147,
-      "Wind": 90.131,
-      "Hydro": 32.093,
+      "Solar": 69331.15,
+      "Wind": 90.13,
+      "Hydro": 32.09,
       "Bioenergy & waste": 0.0,
-      "Other": 0.001
+      "Other": 0.0
      }
     },
     "2016": {
-     "total_mwh": 79966.552,
+     "total_mwh": 79966.55,
      "by_technology_mwh": {
-      "Solar": 79818.288,
-      "Wind": 71.619,
-      "Hydro": 76.645,
+      "Solar": 79818.29,
+      "Wind": 71.62,
+      "Hydro": 76.64,
       "Bioenergy & waste": 0.0,
       "Other": 0.0
      }
     },
     "2017": {
-     "total_mwh": 86650.401,
+     "total_mwh": 86650.4,
      "by_technology_mwh": {
-      "Solar": 85564.965,
+      "Solar": 85564.96,
       "Wind": 80.05,
       "Hydro": 107.05,
-      "Bioenergy & waste": 898.336,
+      "Bioenergy & waste": 898.34,
       "Other": 0.0
      }
     },
     "2018": {
      "total_mwh": 93678.45,
      "by_technology_mwh": {
-      "Solar": 92064.685,
-      "Wind": 75.172,
-      "Hydro": 114.959,
-      "Bioenergy & waste": 1423.634,
-      "Other": 0.0
+      "Solar": 92064.68,
+      "Wind": 75.17,
+      "Hydro": 114.96,
+      "Bioenergy & waste": 1423.63,
+      "Other": 0.01
      }
     },
     "2019": {
      "total_mwh": 91813.22,
      "by_technology_mwh": {
-      "Solar": 91678.104,
+      "Solar": 91678.1,
       "Wind": 0.0,
-      "Hydro": 135.116,
+      "Hydro": 135.12,
       "Bioenergy & waste": 0.0,
       "Other": 0.0
      }
     },
     "2020": {
-     "total_mwh": 92599.112,
+     "total_mwh": 89862.37,
      "by_technology_mwh": {
-      "Solar": 92451.984,
+      "Solar": 89715.24,
       "Wind": 0.0,
-      "Hydro": 147.128,
+      "Hydro": 147.13,
       "Bioenergy & waste": 0.0,
       "Other": 0.0
      }
     },
     "2021": {
-     "total_mwh": 88036.423,
+     "total_mwh": 87324.12,
      "by_technology_mwh": {
-      "Solar": 87917.632,
+      "Solar": 87205.33,
       "Wind": 0.0,
-      "Hydro": 118.791,
+      "Hydro": 118.79,
       "Bioenergy & waste": 0.0,
       "Other": 0.0
      }
     },
     "2022": {
-     "total_mwh": 96353.489,
+     "total_mwh": 95846.29,
      "by_technology_mwh": {
-      "Solar": 96268.244,
+      "Solar": 95761.04,
       "Wind": 0.0,
-      "Hydro": 85.245,
+      "Hydro": 85.24,
       "Bioenergy & waste": 0.0,
-      "Other": 0.0
+      "Other": 0.01
      }
     },
     "2023": {
-     "total_mwh": 93096.857,
+     "total_mwh": 115053.73,
      "by_technology_mwh": {
-      "Solar": 92985.507,
+      "Solar": 114956.18,
       "Wind": 0.0,
-      "Hydro": 111.35,
+      "Hydro": 97.55,
       "Bioenergy & waste": 0.0,
       "Other": 0.0
      }
     },
     "2024": {
-     "total_mwh": 116967.476,
+     "total_mwh": 117795.85,
      "by_technology_mwh": {
-      "Solar": 116833.18,
+      "Solar": 117712.58,
       "Wind": 0.0,
-      "Hydro": 134.296,
+      "Hydro": 83.27,
+      "Bioenergy & waste": 0.0,
+      "Other": 0.0
+     }
+    },
+    "2025": {
+     "total_mwh": 133361.02,
+     "by_technology_mwh": {
+      "Solar": 133217.14,
+      "Wind": 0.0,
+      "Hydro": 143.88,
       "Bioenergy & waste": 0.0,
       "Other": 0.0
      }
@@ -4767,9 +4868,9 @@ window.MHE_ENERGY_DATA = {
    "name": "East Hampshire",
    "generation": {
     "2014": {
-     "total_mwh": 10304.058,
+     "total_mwh": 10304.06,
      "by_technology_mwh": {
-      "Solar": 10277.708,
+      "Solar": 10277.71,
       "Wind": 26.35,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -4777,49 +4878,49 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2015": {
-     "total_mwh": 24900.716,
+     "total_mwh": 24900.72,
      "by_technology_mwh": {
-      "Solar": 24870.672,
-      "Wind": 30.044,
+      "Solar": 24870.67,
+      "Wind": 30.04,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
-      "Other": 0.0
+      "Other": 0.01
      }
     },
     "2016": {
-     "total_mwh": 31500.323,
+     "total_mwh": 31500.32,
      "by_technology_mwh": {
       "Solar": 31476.45,
-      "Wind": 23.873,
+      "Wind": 23.87,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
       "Other": 0.0
      }
     },
     "2017": {
-     "total_mwh": 42292.754,
+     "total_mwh": 42292.75,
      "by_technology_mwh": {
       "Solar": 42266.07,
-      "Wind": 26.683,
+      "Wind": 26.68,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
-      "Other": 0.001
+      "Other": 0.0
      }
     },
     "2018": {
-     "total_mwh": 47207.885,
+     "total_mwh": 47207.89,
      "by_technology_mwh": {
-      "Solar": 47182.827,
-      "Wind": 25.057,
+      "Solar": 47182.83,
+      "Wind": 25.06,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
-      "Other": 0.001
+      "Other": 0.0
      }
     },
     "2019": {
-     "total_mwh": 47640.083,
+     "total_mwh": 47640.08,
      "by_technology_mwh": {
-      "Solar": 47640.083,
+      "Solar": 47640.08,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -4827,9 +4928,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2020": {
-     "total_mwh": 48407.279,
+     "total_mwh": 46109.11,
      "by_technology_mwh": {
-      "Solar": 48407.279,
+      "Solar": 46109.11,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -4837,9 +4938,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2021": {
-     "total_mwh": 44202.892,
+     "total_mwh": 43616.26,
      "by_technology_mwh": {
-      "Solar": 44202.892,
+      "Solar": 43616.26,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -4847,9 +4948,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2022": {
-     "total_mwh": 51277.263,
+     "total_mwh": 50843.85,
      "by_technology_mwh": {
-      "Solar": 51277.263,
+      "Solar": 50843.85,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -4857,9 +4958,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2023": {
-     "total_mwh": 49978.308,
+     "total_mwh": 46819.79,
      "by_technology_mwh": {
-      "Solar": 49978.308,
+      "Solar": 46819.79,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -4867,9 +4968,19 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2024": {
-     "total_mwh": 48338.199,
+     "total_mwh": 48916.43,
      "by_technology_mwh": {
-      "Solar": 48338.199,
+      "Solar": 48916.43,
+      "Wind": 0.0,
+      "Hydro": 0.0,
+      "Bioenergy & waste": 0.0,
+      "Other": 0.0
+     }
+    },
+    "2025": {
+     "total_mwh": 59056.75,
+     "by_technology_mwh": {
+      "Solar": 59056.75,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -5224,79 +5335,79 @@ window.MHE_ENERGY_DATA = {
    "name": "New Forest",
    "generation": {
     "2014": {
-     "total_mwh": 80897.279,
+     "total_mwh": 80897.28,
      "by_technology_mwh": {
-      "Solar": 30098.178,
-      "Wind": 13.175,
+      "Solar": 30098.18,
+      "Wind": 13.18,
       "Hydro": 0.0,
-      "Bioenergy & waste": 50785.926,
+      "Bioenergy & waste": 50785.92,
       "Other": 0.0
      }
     },
     "2015": {
-     "total_mwh": 153855.857,
+     "total_mwh": 153855.86,
      "by_technology_mwh": {
-      "Solar": 34357.313,
-      "Wind": 15.022,
+      "Solar": 34357.31,
+      "Wind": 15.02,
       "Hydro": 0.0,
-      "Bioenergy & waste": 119483.522,
-      "Other": 0.0
+      "Bioenergy & waste": 119483.52,
+      "Other": 0.01
      }
     },
     "2016": {
-     "total_mwh": 76816.869,
+     "total_mwh": 76816.87,
      "by_technology_mwh": {
-      "Solar": 36325.747,
-      "Wind": 11.937,
+      "Solar": 36325.75,
+      "Wind": 11.94,
       "Hydro": 0.0,
-      "Bioenergy & waste": 40479.185,
+      "Bioenergy & waste": 40479.18,
       "Other": 0.0
      }
     },
     "2017": {
-     "total_mwh": 71231.967,
+     "total_mwh": 71231.97,
      "by_technology_mwh": {
-      "Solar": 36723.439,
-      "Wind": 13.342,
+      "Solar": 36723.44,
+      "Wind": 13.34,
       "Hydro": 0.0,
-      "Bioenergy & waste": 34495.186,
+      "Bioenergy & waste": 34495.19,
       "Other": 0.0
      }
     },
     "2018": {
-     "total_mwh": 81963.029,
+     "total_mwh": 81963.03,
      "by_technology_mwh": {
-      "Solar": 41249.677,
-      "Wind": 12.529,
+      "Solar": 41249.68,
+      "Wind": 12.53,
       "Hydro": 0.0,
-      "Bioenergy & waste": 40700.823,
+      "Bioenergy & waste": 40700.83,
       "Other": 0.0
      }
     },
     "2019": {
-     "total_mwh": 74853.776,
+     "total_mwh": 74853.78,
      "by_technology_mwh": {
-      "Solar": 40045.584,
+      "Solar": 40045.58,
       "Wind": 0.0,
       "Hydro": 0.0,
-      "Bioenergy & waste": 34808.193,
-      "Other": 0.0
+      "Bioenergy & waste": 34808.19,
+      "Other": 0.01
      }
     },
     "2020": {
-     "total_mwh": 74773.327,
+     "total_mwh": 81814.37,
      "by_technology_mwh": {
-      "Solar": 39961.007,
+      "Solar": 47002.05,
       "Wind": 0.0,
       "Hydro": 0.0,
-      "Bioenergy & waste": 34812.321,
+      "Bioenergy & waste": 34812.32,
       "Other": 0.0
      }
     },
     "2021": {
-     "total_mwh": 70613.61,
+     "total_mwh": 70273.52,
      "by_technology_mwh": {
-      "Solar": 37545.341,
+      "Solar": 37205.25,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 33068.27,
@@ -5304,32 +5415,42 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2022": {
-     "total_mwh": 71372.345,
+     "total_mwh": 71316.88,
      "by_technology_mwh": {
-      "Solar": 42705.521,
+      "Solar": 42473.69,
       "Wind": 0.0,
       "Hydro": 0.0,
-      "Bioenergy & waste": 28666.824,
+      "Bioenergy & waste": 28843.19,
       "Other": 0.0
      }
     },
     "2023": {
-     "total_mwh": 71844.333,
+     "total_mwh": 70174.65,
      "by_technology_mwh": {
-      "Solar": 42956.46,
+      "Solar": 41395.61,
       "Wind": 0.0,
       "Hydro": 0.0,
-      "Bioenergy & waste": 28887.873,
+      "Bioenergy & waste": 28779.05,
       "Other": 0.0
      }
     },
     "2024": {
-     "total_mwh": 84776.882,
+     "total_mwh": 89835.86,
      "by_technology_mwh": {
-      "Solar": 59238.192,
+      "Solar": 64291.51,
       "Wind": 0.0,
       "Hydro": 0.0,
-      "Bioenergy & waste": 25538.689,
+      "Bioenergy & waste": 25544.35,
+      "Other": 0.0
+     }
+    },
+    "2025": {
+     "total_mwh": 101345.06,
+     "by_technology_mwh": {
+      "Solar": 76122.64,
+      "Wind": 0.0,
+      "Hydro": 0.0,
+      "Bioenergy & waste": 25222.43,
       "Other": 0.0
      }
     }
@@ -5681,89 +5802,89 @@ window.MHE_ENERGY_DATA = {
    "name": "Test Valley",
    "generation": {
     "2014": {
-     "total_mwh": 53944.549,
+     "total_mwh": 53944.55,
      "by_technology_mwh": {
-      "Solar": 44767.014,
-      "Wind": 1144.015,
-      "Hydro": 10.256,
-      "Bioenergy & waste": 8023.263,
-      "Other": 0.001
+      "Solar": 44767.01,
+      "Wind": 1144.02,
+      "Hydro": 10.26,
+      "Bioenergy & waste": 8023.26,
+      "Other": 0.0
      }
     },
     "2015": {
-     "total_mwh": 66630.048,
+     "total_mwh": 66630.05,
      "by_technology_mwh": {
-      "Solar": 57444.467,
-      "Wind": 52.576,
-      "Hydro": 9.741,
-      "Bioenergy & waste": 9123.263,
-      "Other": 0.001
+      "Solar": 57444.47,
+      "Wind": 52.58,
+      "Hydro": 9.74,
+      "Bioenergy & waste": 9123.26,
+      "Other": 0.0
      }
     },
     "2016": {
-     "total_mwh": 166589.938,
+     "total_mwh": 166589.94,
      "by_technology_mwh": {
       "Solar": 157483.97,
-      "Wind": 41.778,
-      "Hydro": 9.716,
-      "Bioenergy & waste": 9054.475,
+      "Wind": 41.78,
+      "Hydro": 9.72,
+      "Bioenergy & waste": 9054.47,
       "Other": 0.0
      }
     },
     "2017": {
-     "total_mwh": 181033.781,
+     "total_mwh": 181033.78,
      "by_technology_mwh": {
-      "Solar": 172803.781,
-      "Wind": 46.696,
-      "Hydro": 11.518,
-      "Bioenergy & waste": 8171.786,
+      "Solar": 172803.78,
+      "Wind": 46.7,
+      "Hydro": 11.52,
+      "Bioenergy & waste": 8171.78,
       "Other": 0.0
      }
     },
     "2018": {
-     "total_mwh": 198969.149,
+     "total_mwh": 198969.15,
      "by_technology_mwh": {
-      "Solar": 190488.397,
-      "Wind": 43.851,
-      "Hydro": 10.639,
-      "Bioenergy & waste": 8426.263,
+      "Solar": 190488.4,
+      "Wind": 43.85,
+      "Hydro": 10.64,
+      "Bioenergy & waste": 8426.26,
       "Other": 0.0
      }
     },
     "2019": {
-     "total_mwh": 184593.054,
+     "total_mwh": 184593.05,
      "by_technology_mwh": {
-      "Solar": 184545.223,
-      "Wind": 47.831,
+      "Solar": 184545.22,
+      "Wind": 47.83,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
       "Other": 0.0
      }
     },
     "2020": {
-     "total_mwh": 193080.194,
+     "total_mwh": 191768.92,
      "by_technology_mwh": {
-      "Solar": 193023.548,
-      "Wind": 56.647,
+      "Solar": 191715.49,
+      "Wind": 53.43,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
       "Other": 0.0
      }
     },
     "2021": {
-     "total_mwh": 172147.477,
+     "total_mwh": 171923.25,
      "by_technology_mwh": {
-      "Solar": 172104.3,
-      "Wind": 43.177,
+      "Solar": 171880.07,
+      "Wind": 43.18,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
       "Other": 0.0
      }
     },
     "2022": {
-     "total_mwh": 181811.375,
+     "total_mwh": 180296.88,
      "by_technology_mwh": {
-      "Solar": 181778.265,
+      "Solar": 180263.77,
       "Wind": 33.11,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -5771,23 +5892,33 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2023": {
-     "total_mwh": 180175.929,
+     "total_mwh": 177733.15,
      "by_technology_mwh": {
-      "Solar": 180140.307,
-      "Wind": 35.623,
+      "Solar": 177696.43,
+      "Wind": 36.72,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
       "Other": 0.0
      }
     },
     "2024": {
-     "total_mwh": 163645.51,
+     "total_mwh": 163919.65,
      "by_technology_mwh": {
-      "Solar": 163610.85,
-      "Wind": 34.66,
+      "Solar": 163886.66,
+      "Wind": 33.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
       "Other": 0.0
+     }
+    },
+    "2025": {
+     "total_mwh": 203616.26,
+     "by_technology_mwh": {
+      "Solar": 203579.13,
+      "Wind": 37.12,
+      "Hydro": 0.0,
+      "Bioenergy & waste": 0.0,
+      "Other": 0.01
      }
     }
    },
@@ -6138,79 +6269,79 @@ window.MHE_ENERGY_DATA = {
    "name": "Basingstoke and Deane",
    "generation": {
     "2014": {
-     "total_mwh": 35890.571,
+     "total_mwh": 35890.57,
      "by_technology_mwh": {
-      "Solar": 11959.403,
-      "Wind": 2081.605,
+      "Solar": 11959.4,
+      "Wind": 2081.61,
       "Hydro": 0.0,
-      "Bioenergy & waste": 21849.564,
+      "Bioenergy & waste": 21849.57,
       "Other": 0.0
      }
     },
     "2015": {
-     "total_mwh": 81595.499,
+     "total_mwh": 81595.5,
      "by_technology_mwh": {
-      "Solar": 22776.087,
-      "Wind": 2777.345,
+      "Solar": 22776.09,
+      "Wind": 2777.34,
       "Hydro": 0.0,
-      "Bioenergy & waste": 56042.067,
+      "Bioenergy & waste": 56042.07,
       "Other": 0.0
      }
     },
     "2016": {
-     "total_mwh": 57069.411,
+     "total_mwh": 57069.41,
      "by_technology_mwh": {
-      "Solar": 31955.301,
+      "Solar": 31955.3,
       "Wind": 0.0,
       "Hydro": 0.0,
-      "Bioenergy & waste": 25114.109,
-      "Other": 0.001
+      "Bioenergy & waste": 25114.11,
+      "Other": 0.0
      }
     },
     "2017": {
-     "total_mwh": 63083.551,
+     "total_mwh": 63083.55,
      "by_technology_mwh": {
-      "Solar": 31809.516,
+      "Solar": 31809.52,
       "Wind": 0.0,
       "Hydro": 0.0,
-      "Bioenergy & waste": 31274.036,
+      "Bioenergy & waste": 31274.04,
       "Other": 0.0
      }
     },
     "2018": {
-     "total_mwh": 69958.381,
+     "total_mwh": 69958.38,
      "by_technology_mwh": {
-      "Solar": 34716.977,
-      "Wind": 1775.702,
+      "Solar": 34716.98,
+      "Wind": 1775.7,
       "Hydro": 0.0,
-      "Bioenergy & waste": 33465.702,
+      "Bioenergy & waste": 33465.7,
       "Other": 0.0
      }
     },
     "2019": {
-     "total_mwh": 54089.009,
+     "total_mwh": 54089.01,
      "by_technology_mwh": {
-      "Solar": 33222.935,
+      "Solar": 33222.93,
       "Wind": 0.0,
       "Hydro": 0.0,
-      "Bioenergy & waste": 20866.074,
-      "Other": 0.0
+      "Bioenergy & waste": 20866.07,
+      "Other": 0.01
      }
     },
     "2020": {
-     "total_mwh": 53245.383,
+     "total_mwh": 59478.81,
      "by_technology_mwh": {
-      "Solar": 32293.962,
+      "Solar": 38527.39,
       "Wind": 0.0,
       "Hydro": 0.0,
-      "Bioenergy & waste": 20951.421,
+      "Bioenergy & waste": 20951.42,
       "Other": 0.0
      }
     },
     "2021": {
-     "total_mwh": 56307.986,
+     "total_mwh": 55955.01,
      "by_technology_mwh": {
-      "Solar": 31804.557,
+      "Solar": 31451.59,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 24503.43,
@@ -6218,32 +6349,42 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2022": {
-     "total_mwh": 65253.118,
+     "total_mwh": 64946.58,
      "by_technology_mwh": {
-      "Solar": 37857.259,
+      "Solar": 37605.01,
       "Wind": 0.0,
       "Hydro": 0.0,
-      "Bioenergy & waste": 27395.859,
+      "Bioenergy & waste": 27341.57,
       "Other": 0.0
      }
     },
     "2023": {
-     "total_mwh": 72223.458,
+     "total_mwh": 69097.36,
      "by_technology_mwh": {
-      "Solar": 38500.64,
+      "Solar": 36253.05,
       "Wind": 0.0,
       "Hydro": 0.0,
-      "Bioenergy & waste": 33722.818,
+      "Bioenergy & waste": 32844.32,
       "Other": 0.0
      }
     },
     "2024": {
-     "total_mwh": 69509.197,
+     "total_mwh": 70528.49,
      "by_technology_mwh": {
-      "Solar": 35555.746,
+      "Solar": 37058.08,
       "Wind": 0.0,
       "Hydro": 0.0,
-      "Bioenergy & waste": 33953.45,
+      "Bioenergy & waste": 33470.41,
+      "Other": 0.0
+     }
+    },
+    "2025": {
+     "total_mwh": 90266.02,
+     "by_technology_mwh": {
+      "Solar": 56244.03,
+      "Wind": 0.0,
+      "Hydro": 0.0,
+      "Bioenergy & waste": 34021.99,
       "Other": 0.0
      }
     }
@@ -6595,10 +6736,10 @@ window.MHE_ENERGY_DATA = {
    "name": "Hart",
    "generation": {
     "2014": {
-     "total_mwh": 6251.011,
+     "total_mwh": 6251.01,
      "by_technology_mwh": {
-      "Solar": 3471.032,
-      "Wind": 10.979,
+      "Solar": 3471.03,
+      "Wind": 10.98,
       "Hydro": 0.0,
       "Bioenergy & waste": 2769.0,
       "Other": 0.0
@@ -6607,8 +6748,8 @@ window.MHE_ENERGY_DATA = {
     "2015": {
      "total_mwh": 7392.8,
      "by_technology_mwh": {
-      "Solar": 4007.322,
-      "Wind": 12.518,
+      "Solar": 4007.32,
+      "Wind": 12.52,
       "Hydro": 0.0,
       "Bioenergy & waste": 3372.96,
       "Other": 0.0
@@ -6617,8 +6758,8 @@ window.MHE_ENERGY_DATA = {
     "2016": {
      "total_mwh": 13908.36,
      "by_technology_mwh": {
-      "Solar": 10294.413,
-      "Wind": 9.947,
+      "Solar": 10294.41,
+      "Wind": 9.95,
       "Hydro": 0.0,
       "Bioenergy & waste": 3604.0,
       "Other": 0.0
@@ -6627,27 +6768,27 @@ window.MHE_ENERGY_DATA = {
     "2017": {
      "total_mwh": 17483.62,
      "by_technology_mwh": {
-      "Solar": 13872.502,
-      "Wind": 11.118,
+      "Solar": 13872.5,
+      "Wind": 11.12,
       "Hydro": 0.0,
       "Bioenergy & waste": 3600.0,
       "Other": 0.0
      }
     },
     "2018": {
-     "total_mwh": 18196.905,
+     "total_mwh": 18196.9,
      "by_technology_mwh": {
-      "Solar": 15052.521,
-      "Wind": 10.441,
+      "Solar": 15052.52,
+      "Wind": 10.44,
       "Hydro": 0.0,
-      "Bioenergy & waste": 3133.943,
+      "Bioenergy & waste": 3133.94,
       "Other": 0.0
      }
     },
     "2019": {
-     "total_mwh": 15378.775,
+     "total_mwh": 15378.77,
      "by_technology_mwh": {
-      "Solar": 15378.775,
+      "Solar": 15378.77,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -6655,9 +6796,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2020": {
-     "total_mwh": 15820.2,
+     "total_mwh": 14746.03,
      "by_technology_mwh": {
-      "Solar": 15820.2,
+      "Solar": 14746.03,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -6665,9 +6806,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2021": {
-     "total_mwh": 14543.825,
+     "total_mwh": 14336.58,
      "by_technology_mwh": {
-      "Solar": 14543.825,
+      "Solar": 14336.58,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -6675,9 +6816,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2022": {
-     "total_mwh": 17636.337,
+     "total_mwh": 17492.64,
      "by_technology_mwh": {
-      "Solar": 17636.337,
+      "Solar": 17492.64,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -6685,19 +6826,29 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2023": {
-     "total_mwh": 18345.69,
+     "total_mwh": 67658.99,
      "by_technology_mwh": {
-      "Solar": 18345.69,
+      "Solar": 65684.99,
+      "Wind": 0.0,
+      "Hydro": 0.0,
+      "Bioenergy & waste": 1974.0,
+      "Other": 0.0
+     }
+    },
+    "2024": {
+     "total_mwh": 69081.72,
+     "by_technology_mwh": {
+      "Solar": 69081.72,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
       "Other": 0.0
      }
     },
-    "2024": {
-     "total_mwh": 17535.629,
+    "2025": {
+     "total_mwh": 70451.15,
      "by_technology_mwh": {
-      "Solar": 17535.629,
+      "Solar": 70451.15,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -7052,9 +7203,9 @@ window.MHE_ENERGY_DATA = {
    "name": "Rushmoor",
    "generation": {
     "2014": {
-     "total_mwh": 1629.111,
+     "total_mwh": 1629.11,
      "by_technology_mwh": {
-      "Solar": 1629.111,
+      "Solar": 1629.11,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -7062,9 +7213,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2015": {
-     "total_mwh": 2091.161,
+     "total_mwh": 2091.16,
      "by_technology_mwh": {
-      "Solar": 2091.161,
+      "Solar": 2091.16,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -7072,9 +7223,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2016": {
-     "total_mwh": 2431.698,
+     "total_mwh": 2431.7,
      "by_technology_mwh": {
-      "Solar": 2431.698,
+      "Solar": 2431.7,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -7082,9 +7233,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2017": {
-     "total_mwh": 2527.603,
+     "total_mwh": 2527.6,
      "by_technology_mwh": {
-      "Solar": 2527.603,
+      "Solar": 2527.6,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -7092,9 +7243,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2018": {
-     "total_mwh": 2889.611,
+     "total_mwh": 2889.61,
      "by_technology_mwh": {
-      "Solar": 2889.611,
+      "Solar": 2889.61,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -7102,9 +7253,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2019": {
-     "total_mwh": 3471.989,
+     "total_mwh": 3471.99,
      "by_technology_mwh": {
-      "Solar": 3471.989,
+      "Solar": 3471.99,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -7112,9 +7263,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2020": {
-     "total_mwh": 3478.355,
+     "total_mwh": 2471.82,
      "by_technology_mwh": {
-      "Solar": 3478.355,
+      "Solar": 2471.82,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -7122,9 +7273,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2021": {
-     "total_mwh": 3457.996,
+     "total_mwh": 3309.45,
      "by_technology_mwh": {
-      "Solar": 3457.996,
+      "Solar": 3309.45,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -7132,9 +7283,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2022": {
-     "total_mwh": 4553.848,
+     "total_mwh": 4518.4,
      "by_technology_mwh": {
-      "Solar": 4553.848,
+      "Solar": 4518.4,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -7142,9 +7293,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2023": {
-     "total_mwh": 5079.374,
+     "total_mwh": 4681.48,
      "by_technology_mwh": {
-      "Solar": 5079.374,
+      "Solar": 4681.48,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -7152,9 +7303,19 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2024": {
-     "total_mwh": 5004.861,
+     "total_mwh": 5412.07,
      "by_technology_mwh": {
-      "Solar": 5004.861,
+      "Solar": 5412.07,
+      "Wind": 0.0,
+      "Hydro": 0.0,
+      "Bioenergy & waste": 0.0,
+      "Other": 0.0
+     }
+    },
+    "2025": {
+     "total_mwh": 9179.73,
+     "by_technology_mwh": {
+      "Solar": 9179.73,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -7509,9 +7670,9 @@ window.MHE_ENERGY_DATA = {
    "name": "Fareham",
    "generation": {
     "2014": {
-     "total_mwh": 22805.011,
+     "total_mwh": 22805.01,
      "by_technology_mwh": {
-      "Solar": 22805.011,
+      "Solar": 22805.01,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -7519,9 +7680,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2015": {
-     "total_mwh": 26131.345,
+     "total_mwh": 26131.35,
      "by_technology_mwh": {
-      "Solar": 26131.345,
+      "Solar": 26131.35,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -7529,9 +7690,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2016": {
-     "total_mwh": 25734.676,
+     "total_mwh": 25734.68,
      "by_technology_mwh": {
-      "Solar": 25734.676,
+      "Solar": 25734.68,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -7539,9 +7700,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2017": {
-     "total_mwh": 23076.293,
+     "total_mwh": 23076.29,
      "by_technology_mwh": {
-      "Solar": 23076.293,
+      "Solar": 23076.29,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -7549,9 +7710,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2018": {
-     "total_mwh": 26108.142,
+     "total_mwh": 26108.14,
      "by_technology_mwh": {
-      "Solar": 26108.142,
+      "Solar": 26108.14,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -7559,9 +7720,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2019": {
-     "total_mwh": 27399.249,
+     "total_mwh": 27399.25,
      "by_technology_mwh": {
-      "Solar": 27399.249,
+      "Solar": 27399.25,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -7569,9 +7730,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2020": {
-     "total_mwh": 28591.015,
+     "total_mwh": 27705.01,
      "by_technology_mwh": {
-      "Solar": 28591.015,
+      "Solar": 27705.01,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -7579,9 +7740,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2021": {
-     "total_mwh": 27204.679,
+     "total_mwh": 27013.32,
      "by_technology_mwh": {
-      "Solar": 27204.679,
+      "Solar": 27013.32,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -7589,9 +7750,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2022": {
-     "total_mwh": 31195.805,
+     "total_mwh": 30795.13,
      "by_technology_mwh": {
-      "Solar": 31195.805,
+      "Solar": 30795.13,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -7599,9 +7760,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2023": {
-     "total_mwh": 32394.979,
+     "total_mwh": 31435.58,
      "by_technology_mwh": {
-      "Solar": 32394.979,
+      "Solar": 31435.58,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -7609,9 +7770,19 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2024": {
-     "total_mwh": 30035.874,
+     "total_mwh": 26538.18,
      "by_technology_mwh": {
-      "Solar": 30035.874,
+      "Solar": 26538.18,
+      "Wind": 0.0,
+      "Hydro": 0.0,
+      "Bioenergy & waste": 0.0,
+      "Other": 0.0
+     }
+    },
+    "2025": {
+     "total_mwh": 37310.17,
+     "by_technology_mwh": {
+      "Solar": 37310.17,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -7966,9 +8137,9 @@ window.MHE_ENERGY_DATA = {
    "name": "Gosport",
    "generation": {
     "2014": {
-     "total_mwh": 1801.722,
+     "total_mwh": 1801.72,
      "by_technology_mwh": {
-      "Solar": 1801.722,
+      "Solar": 1801.72,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -7976,9 +8147,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2015": {
-     "total_mwh": 2460.918,
+     "total_mwh": 2460.92,
      "by_technology_mwh": {
-      "Solar": 2460.918,
+      "Solar": 2460.92,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -7986,9 +8157,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2016": {
-     "total_mwh": 3064.438,
+     "total_mwh": 3064.44,
      "by_technology_mwh": {
-      "Solar": 3064.438,
+      "Solar": 3064.44,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -8006,9 +8177,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2018": {
-     "total_mwh": 3747.099,
+     "total_mwh": 3747.1,
      "by_technology_mwh": {
-      "Solar": 3747.099,
+      "Solar": 3747.1,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -8016,9 +8187,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2019": {
-     "total_mwh": 3669.582,
+     "total_mwh": 3669.58,
      "by_technology_mwh": {
-      "Solar": 3669.582,
+      "Solar": 3669.58,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -8026,9 +8197,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2020": {
-     "total_mwh": 3665.749,
+     "total_mwh": 3156.54,
      "by_technology_mwh": {
-      "Solar": 3665.749,
+      "Solar": 3156.54,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -8036,9 +8207,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2021": {
-     "total_mwh": 3701.268,
+     "total_mwh": 3569.77,
      "by_technology_mwh": {
-      "Solar": 3701.268,
+      "Solar": 3569.77,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -8046,9 +8217,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2022": {
-     "total_mwh": 4918.646,
+     "total_mwh": 4908.99,
      "by_technology_mwh": {
-      "Solar": 4918.646,
+      "Solar": 4908.99,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -8056,9 +8227,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2023": {
-     "total_mwh": 5444.992,
+     "total_mwh": 4985.07,
      "by_technology_mwh": {
-      "Solar": 5444.992,
+      "Solar": 4985.07,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -8066,9 +8237,19 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2024": {
-     "total_mwh": 5443.452,
+     "total_mwh": 5824.43,
      "by_technology_mwh": {
-      "Solar": 5443.452,
+      "Solar": 5824.43,
+      "Wind": 0.0,
+      "Hydro": 0.0,
+      "Bioenergy & waste": 0.0,
+      "Other": 0.0
+     }
+    },
+    "2025": {
+     "total_mwh": 8191.61,
+     "by_technology_mwh": {
+      "Solar": 8191.61,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -8423,9 +8604,9 @@ window.MHE_ENERGY_DATA = {
    "name": "Havant",
    "generation": {
     "2014": {
-     "total_mwh": 24437.204,
+     "total_mwh": 24437.2,
      "by_technology_mwh": {
-      "Solar": 4969.204,
+      "Solar": 4969.2,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 19468.0,
@@ -8433,9 +8614,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2015": {
-     "total_mwh": 26345.768,
+     "total_mwh": 26345.77,
      "by_technology_mwh": {
-      "Solar": 6808.768,
+      "Solar": 6808.77,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 19537.0,
@@ -8443,9 +8624,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2016": {
-     "total_mwh": 25377.801,
+     "total_mwh": 25377.8,
      "by_technology_mwh": {
-      "Solar": 7717.801,
+      "Solar": 7717.8,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 17660.0,
@@ -8453,9 +8634,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2017": {
-     "total_mwh": 25180.651,
+     "total_mwh": 25180.65,
      "by_technology_mwh": {
-      "Solar": 8156.651,
+      "Solar": 8156.65,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 17024.0,
@@ -8473,9 +8654,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2019": {
-     "total_mwh": 8704.129,
+     "total_mwh": 8704.13,
      "by_technology_mwh": {
-      "Solar": 8704.129,
+      "Solar": 8704.13,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -8483,9 +8664,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2020": {
-     "total_mwh": 8570.595,
+     "total_mwh": 7637.27,
      "by_technology_mwh": {
-      "Solar": 8570.595,
+      "Solar": 7637.27,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -8493,9 +8674,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2021": {
-     "total_mwh": 8388.838,
+     "total_mwh": 8227.58,
      "by_technology_mwh": {
-      "Solar": 8388.838,
+      "Solar": 8227.58,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -8503,9 +8684,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2022": {
-     "total_mwh": 10790.54,
+     "total_mwh": 10720.12,
      "by_technology_mwh": {
-      "Solar": 10790.54,
+      "Solar": 10720.12,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -8513,9 +8694,9 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2023": {
-     "total_mwh": 11866.73,
+     "total_mwh": 10765.5,
      "by_technology_mwh": {
-      "Solar": 11866.73,
+      "Solar": 10765.5,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -8523,9 +8704,19 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2024": {
-     "total_mwh": 11793.92,
+     "total_mwh": 12665.99,
      "by_technology_mwh": {
-      "Solar": 11793.92,
+      "Solar": 12665.99,
+      "Wind": 0.0,
+      "Hydro": 0.0,
+      "Bioenergy & waste": 0.0,
+      "Other": 0.0
+     }
+    },
+    "2025": {
+     "total_mwh": 17124.9,
+     "by_technology_mwh": {
+      "Solar": 17124.9,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 0.0,
@@ -8880,39 +9071,39 @@ window.MHE_ENERGY_DATA = {
    "name": "Eastleigh",
    "generation": {
     "2014": {
-     "total_mwh": 30716.451,
+     "total_mwh": 30716.45,
      "by_technology_mwh": {
-      "Solar": 9527.695,
-      "Wind": 13.942,
+      "Solar": 9527.69,
+      "Wind": 13.94,
       "Hydro": 0.0,
-      "Bioenergy & waste": 21174.814,
-      "Other": 0.0
+      "Bioenergy & waste": 21174.81,
+      "Other": 0.01
      }
     },
     "2015": {
-     "total_mwh": 29972.762,
+     "total_mwh": 29972.76,
      "by_technology_mwh": {
-      "Solar": 11664.045,
-      "Wind": 16.664,
+      "Solar": 11664.05,
+      "Wind": 16.66,
       "Hydro": 0.0,
-      "Bioenergy & waste": 18292.052,
-      "Other": 0.001
+      "Bioenergy & waste": 18292.05,
+      "Other": 0.0
      }
     },
     "2016": {
-     "total_mwh": 30689.693,
+     "total_mwh": 30689.69,
      "by_technology_mwh": {
-      "Solar": 11986.756,
+      "Solar": 11986.76,
       "Wind": 0.0,
       "Hydro": 0.0,
-      "Bioenergy & waste": 18702.936,
-      "Other": 0.001
+      "Bioenergy & waste": 18702.94,
+      "Other": 0.0
      }
     },
     "2017": {
-     "total_mwh": 29104.645,
+     "total_mwh": 29104.65,
      "by_technology_mwh": {
-      "Solar": 12488.305,
+      "Solar": 12488.31,
       "Wind": 0.0,
       "Hydro": 0.0,
       "Bioenergy & waste": 16616.34,
@@ -8920,72 +9111,82 @@ window.MHE_ENERGY_DATA = {
      }
     },
     "2018": {
-     "total_mwh": 34190.913,
+     "total_mwh": 34190.91,
      "by_technology_mwh": {
-      "Solar": 19239.819,
-      "Wind": 10.654,
+      "Solar": 19239.82,
+      "Wind": 10.65,
       "Hydro": 0.0,
       "Bioenergy & waste": 14940.44,
       "Other": 0.0
      }
     },
     "2019": {
-     "total_mwh": 33526.455,
+     "total_mwh": 33526.46,
      "by_technology_mwh": {
-      "Solar": 20277.619,
+      "Solar": 20277.62,
       "Wind": 0.0,
       "Hydro": 0.0,
-      "Bioenergy & waste": 13248.836,
+      "Bioenergy & waste": 13248.84,
       "Other": 0.0
      }
     },
     "2020": {
-     "total_mwh": 34387.901,
+     "total_mwh": 30762.59,
      "by_technology_mwh": {
-      "Solar": 22230.139,
+      "Solar": 18604.82,
       "Wind": 0.0,
       "Hydro": 0.0,
-      "Bioenergy & waste": 12157.762,
-      "Other": 0.0
+      "Bioenergy & waste": 12157.76,
+      "Other": 0.01
      }
     },
     "2021": {
-     "total_mwh": 33270.822,
+     "total_mwh": 32145.72,
      "by_technology_mwh": {
-      "Solar": 21154.988,
+      "Solar": 20029.89,
       "Wind": 0.0,
       "Hydro": 0.0,
-      "Bioenergy & waste": 12115.834,
+      "Bioenergy & waste": 12115.83,
       "Other": 0.0
      }
     },
     "2022": {
-     "total_mwh": 33531.254,
+     "total_mwh": 33373.54,
      "by_technology_mwh": {
-      "Solar": 23478.887,
+      "Solar": 23272.07,
       "Wind": 0.0,
       "Hydro": 0.0,
-      "Bioenergy & waste": 10052.366,
+      "Bioenergy & waste": 10101.47,
       "Other": 0.0
      }
     },
     "2023": {
-     "total_mwh": 34571.917,
+     "total_mwh": 33345.52,
      "by_technology_mwh": {
-      "Solar": 25201.846,
+      "Solar": 24005.75,
       "Wind": 0.0,
       "Hydro": 0.0,
-      "Bioenergy & waste": 9370.071,
+      "Bioenergy & waste": 9339.77,
       "Other": 0.0
      }
     },
     "2024": {
-     "total_mwh": 32615.462,
+     "total_mwh": 33614.37,
      "by_technology_mwh": {
-      "Solar": 23467.789,
+      "Solar": 24465.12,
       "Wind": 0.0,
       "Hydro": 0.0,
-      "Bioenergy & waste": 9147.672,
+      "Bioenergy & waste": 9149.25,
+      "Other": 0.0
+     }
+    },
+    "2025": {
+     "total_mwh": 40427.93,
+     "by_technology_mwh": {
+      "Solar": 31919.79,
+      "Wind": 0.0,
+      "Hydro": 0.0,
+      "Bioenergy & waste": 8508.14,
       "Other": 0.0
      }
     }

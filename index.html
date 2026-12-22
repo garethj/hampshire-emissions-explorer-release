@@ -67,7 +67,7 @@
       <div class="region-select-wrap" role="group" aria-label="Choose region">
         <select id="region-select" aria-label="Choose region"></select>
       </div>
-      <button class="status-chip is-hidden" id="provisional-chip" data-info="region-toggle" title="Under review by the Government, with a decision expected early 2027">Provisional<span class="chip-extra"> boundaries</span></button>
+      <button class="status-chip is-hidden" id="provisional-chip" data-info="region-toggle" title="The Government's preferred option, not yet a final decision">Provisional<span class="chip-extra"> boundaries</span></button>
       <button class="info-btn" data-info="region-toggle" aria-label="About this selector">i</button>
       <div class="seg-toggle" role="group" aria-label="Choose chart axis scale">
         <button class="seg-btn is-active" data-scale-mode="fixed">Fixed scale</button>
@@ -86,6 +86,12 @@
           <input type="checkbox" id="compare-constituents-toggle" autocomplete="off">
           <span>Compare all constituents</span>
         </label>
+        <span class="detail-toggle-group" id="pct-change-toggle-group">
+          <label class="detail-toggle" id="pct-change-toggle-label">
+            <input type="checkbox" id="pct-change-toggle" autocomplete="off">
+            <span>Show % change since 2005</span>
+          </label>
+        </span>
         <span class="detail-toggle-group" id="footprint-toggle-group">
           <label class="detail-toggle" id="footprint-toggle-label">
             <input type="checkbox" id="footprint-toggle" autocomplete="off">
@@ -175,7 +181,7 @@
 <footer class="site-footer">
   <div class="wrap">
     <p>Data: DESNZ emissions and energy statistics, <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a> &middot; <button class="link-btn" data-info="general-methodology">Methodology &amp; sources</button> &middot; <button class="link-btn" data-info="about">About &amp; feedback</button></p>
-    <p>Created by <a href="https://www.winacc.org.uk/">WinACC</a> &middot; <a href="https://github.com/garethj/hampshire-emissions-explorer">Source code</a> &middot; <a href="https://github.com/garethj/hampshire-emissions-explorer/releases/tag/v1.0.2">v1.0.2</a></p>
+    <p>Created by <a href="https://www.winacc.org.uk/">WinACC</a> &middot; <a href="https://github.com/garethj/hampshire-emissions-explorer">Source code</a> &middot; <a href="https://github.com/garethj/hampshire-emissions-explorer/releases/tag/v1.1.0">v1.1.0</a></p>
   </div>
 </footer>
 

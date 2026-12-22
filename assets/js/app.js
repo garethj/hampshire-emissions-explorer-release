@@ -16,6 +16,9 @@
   // separate from whether the line actually shows (footprintActive()), so switching to a view or
   // horizon where it's unavailable and back again restores their choice rather than clearing it.
   let footprintPref = false;
+  // Whether the reader has ticked the trend chart's "Show % change since 2005" box. Like
+  // footprintPref, kept separate from whether it applies right now (pctChangeActive()).
+  let pctChangePref = false;
   // "kwh" (GWh / kWh per person) | "toe" (ktoe / toe per person) — shared display unit for the
   // generation and consumption charts, which otherwise show each dataset's own native unit (see
   // KTOE_TO_MWH below).
@@ -44,6 +47,11 @@
   // info modal (dynamicIntro below) rather than as a permanent on-page note, so region/year/
   // metric changes don't need a second render path just to keep this one sentence in sync.
   let generationNoteText = "";
+
+  // "Why did emissions fall?" for the selected region: the trend dialog's dynamicIntro, and the
+  // electricity-use comparison in its method rows. Recomputed on every buildTrendChart() call.
+  let trendFallNoteText = "";
+  let trendElectricityUseText = "";
 
   // "Which control combination currently sets this chart's fixed-scale ceiling" sentences —
   // recomputed on every build*Chart() call for the chart in question and surfaced inside that
@@ -668,11 +676,15 @@
     return DATA.meta.years;
   }
 
+  // The UK reference line's pseudo-region key, accepted by yearData() and so by
+  // regionMetricValue(). Not in REGION_BY_KEY: it can't be selected or compared as a region.
+  const UK_KEY = "uk";
+
   // Horizon-aware view of a region's year data: under GWP20, total_kt_co2e, per_capita_t_co2e
   // and sectors_kt_co2e are swapped for their .gwp20 counterparts (see process.py) — everything
   // else (population_thousands) is unaffected by the horizon, so it passes through unchanged.
   function yearData(regionKey, year) {
-    const yd = DATA.regions[regionKey].years[year];
+    const yd = (regionKey === UK_KEY ? DATA.uk : DATA.regions[regionKey]).years[year];
     return currentHorizon === "gwp20" ? Object.assign({}, yd, yd.gwp20) : yd;
   }
 
@@ -756,8 +768,13 @@
 
   // ---------------- energy data access ----------------
 
+  // Generation is shown only up to the latest year the consumption and emissions datasets also
+  // cover, so every chart on the page is on the same year. DESNZ publishes generation first (2025
+  // came out about nine months before the matching emissions and consumption were due), so the data
+  // file can hold a later year than this returns. That year appears by itself once the others catch up.
   function energyGenerationYears() {
-    return ENERGY_DATA.meta.generation_years;
+    const consumptionYears = energyConsumptionYears();
+    return ENERGY_DATA.meta.generation_years.filter(y => consumptionYears.includes(y));
   }
 
   function energyLatestGenerationYear() {
@@ -773,13 +790,15 @@
     return ENERGY_DATA.regions[regionKey].consumption[year];
   }
 
+  // Limited to years with emissions data, which is where population comes from (see below).
   function energyConsumptionYears() {
-    return ENERGY_DATA.meta.consumption_years;
+    return ENERGY_DATA.meta.consumption_years.filter(y => DATA.meta.years.includes(y));
   }
 
   // Population isn't part of ENERGY_DATA — it's the same DESNZ mid-year estimates already
-  // loaded for the emissions dataset, for the same regions and (fully overlapping) years, so
-  // energy per-capita figures reuse it rather than duplicating it.
+  // loaded for the emissions dataset, for the same regions, so energy per-capita figures reuse it
+  // rather than duplicating it. It only covers DATA.meta.years, so take years from
+  // energyGenerationYears/energyConsumptionYears, never straight from ENERGY_DATA.meta.
   function regionPopulation(regionKey, year) {
     return DATA.regions[regionKey].years[year].population_thousands;
   }
@@ -1128,7 +1147,28 @@
     if (!DATA.meta.uk_footprint) return "No UK footprint data loaded";
     if (currentView !== "historical") return "Switch to the historical trend view to show this";
     if (currentHorizon !== "gwp100") return "Only available on the 100-year time horizon";
+    if (pctChangeActive()) return "Not available while showing % change";
     return null;
+  }
+
+  // Historical view only: the latest-year view has no time axis to show a change along.
+  function pctChangeUnavailableReason() {
+    return currentView === "historical" ? null : "Switch to the historical trend view to show this";
+  }
+
+  function pctChangeActive() {
+    return pctChangePref && pctChangeUnavailableReason() === null;
+  }
+
+  // A trend chart checkbox that doesn't apply right now is greyed out with the reason on hover,
+  // not hidden: the reader can still see the option exists, and the row doesn't move about.
+  function syncTrendToggle(id, pref, reason) {
+    const toggle = document.getElementById(id);
+    toggle.checked = pref && reason === null;
+    toggle.disabled = reason !== null;
+    document.getElementById(id + "-group").classList.toggle("is-disabled", reason !== null);
+    const label = document.getElementById(id + "-label");
+    if (reason) label.title = reason; else label.removeAttribute("title");
   }
 
   function footprintActive() {
@@ -1138,16 +1178,6 @@
   function footprintValue(regionKey, year, metric) {
     const ratio = ukFootprintRatio(year);
     return ratio === null ? null : regionMetricValue(regionKey, year, metric) * ratio;
-  }
-
-  function syncFootprintToggle() {
-    const reason = footprintUnavailableReason();
-    const toggle = document.getElementById("footprint-toggle");
-    toggle.checked = footprintPref && reason === null;
-    toggle.disabled = reason !== null;
-    document.getElementById("footprint-toggle-group").classList.toggle("is-disabled", reason !== null);
-    const label = document.getElementById("footprint-toggle-label");
-    if (reason) label.title = reason; else label.removeAttribute("title");
   }
 
   // For the two derived electricity-split categories only, shows the actual calculation behind
@@ -1238,6 +1268,37 @@
     return keys.map((key, i) => ({ ...REGION_BY_KEY[key], color: colors[i] }));
   }
 
+  // How much of a region's fall since the first year came from electricity, i.e. mostly from the
+  // national grid getting cleaner rather than from anything done locally. Always on totals, not
+  // per person: population growth would otherwise blur how the fall divides up.
+  function updateTrendFallNote(regionKey) {
+    const y0 = DATA.meta.years[0], y1 = latestYear();
+    const first = yearData(regionKey, y0), last = yearData(regionKey, y1);
+    const fall = first.total_kt_co2e - last.total_kt_co2e;
+    const elecFall = first.electricity_kt_co2e - last.electricity_kt_co2e;
+    trendFallNoteText = "";
+    trendElectricityUseText = "";
+    // The sentences below only make sense for a fall that electricity contributed to. True of
+    // every region today; if new data ever breaks it, say nothing rather than something wrong.
+    if (fall <= 0 || elecFall <= 0 || elecFall > fall) return;
+
+    const pct = n => Math.round(n * 100) + "%";
+    const restFirst = first.total_kt_co2e - first.electricity_kt_co2e;
+    const restLast = last.total_kt_co2e - last.electricity_kt_co2e;
+    trendFallNoteText = "In " + REGION_LABEL[regionKey] + ", emissions fell " + pct(fall / first.total_kt_co2e) +
+      " from " + y0 + " to " + y1 + ". Electricity accounts for " + pct(elecFall / fall) +
+      " of that fall, as coal power stations closed nationally and renewables grew. Emissions from everything else fell " +
+      pct(1 - restLast / restFirst) + ". Electricity is now only " + pct(last.electricity_kt_co2e / last.total_kt_co2e) +
+      " of the total, so it can't deliver another fall on that scale.";
+
+    const use0 = energyConsumption(regionKey, y0), use1 = energyConsumption(regionKey, y1);
+    if (!use0 || !use1) return;
+    const useChange = use1.electricity_consumption_mwh / use0.electricity_consumption_mwh - 1;
+    trendElectricityUseText = "From " + y0 + " to " + y1 + ", emissions from electricity used in " + REGION_LABEL[regionKey] +
+      " fell " + pct(elecFall / first.electricity_kt_co2e) + ", while the amount of electricity used " +
+      (useChange < 0 ? "fell " : "rose ") + pct(Math.abs(useChange)) + ". Most of the difference is cleaner generation.";
+  }
+
   function buildTrendChart() {
     const container = document.getElementById("trend-chart");
     clearNode(container);
@@ -1247,16 +1308,23 @@
     const years = DATA.meta.years;
     const ly = latestYear();
 
-    const metricLabel = metric === "total" ? "Total emissions" : "Emissions per person";
+    const pctChange = pctChangeActive();
+    const metricLabel = pctChange
+      ? "% change in " + (metric === "total" ? "total emissions" : "emissions per person")
+      : (metric === "total" ? "Total emissions" : "Emissions per person");
     const modeSuffix = compareMode === "constituents" ? " — constituents of " + REGION_LABEL[nearestHub(currentRegion)] : "";
     document.getElementById("trend-chart-title").textContent =
       metricLabel + ", " + (view === "historical" ? (years[0] + "–" + ly) : ly) + horizonTitleSuffix() + modeSuffix;
 
-    syncFootprintToggle();
+    syncTrendToggle("pct-change-toggle", pctChangePref, pctChangeUnavailableReason());
+    syncTrendToggle("footprint-toggle", footprintPref, footprintUnavailableReason());
+    updateTrendFallNote(currentRegion);
 
     const trendValueFmt = v => fmtValue(metric, v) + " " + unitLabel(metric);
     const trendSetter = view === "historical" ? trendGlobalMaxSetter(metric, null, footprintActive()) : trendGlobalMaxSetter(metric, ly);
-    trendScaleNoteText = trendSetter
+    trendScaleNoteText = pctChange
+      ? "The % change view always runs down to −100%, under either scale setting, so regions are directly comparable."
+      : trendSetter
       ? "Currently set by " + describeSetter(trendSetter, trendValueFmt) + "."
       : "";
 
@@ -1279,14 +1347,38 @@
 
   function buildTrendChartHistorical(container, years, metric) {
     const showFootprint = footprintActive();
-    const series = contextRegions().map(r => ({
-      key: r.key,
-      label: r.label,
-      color: r.color,
-      targetYear: REGION_TARGET_YEAR[r.key] || TARGET_NET_ZERO_YEAR,
-      values: years.map(y => regionMetricValue(r.key, y, metric)),
-      footprint: showFootprint ? years.map(y => footprintValue(r.key, y, metric)) : null
-    }));
+    // In % change mode `values` holds each year's change from the region's own first-year figure,
+    // so every line starts at 0 and net zero is -100. `actual` always keeps the emissions
+    // themselves, for the tooltip.
+    const pctChange = pctChangeActive();
+    const floorVal = pctChange ? -100 : 0;
+    const series = contextRegions().map(r => {
+      const actual = years.map(y => regionMetricValue(r.key, y, metric));
+      return {
+        key: r.key,
+        label: r.label,
+        color: r.color,
+        targetYear: REGION_TARGET_YEAR[r.key] || TARGET_NET_ZERO_YEAR,
+        actual: actual,
+        values: pctChange ? actual.map(v => (v / actual[0] - 1) * 100) : actual,
+        footprint: showFootprint ? years.map(y => footprintValue(r.key, y, metric)) : null
+      };
+    });
+    // The UK as a grey reference line. Not on plain totals, where it would flatten every region;
+    // % change is comparable whatever the size, so it shows there on either metric. No net-zero
+    // pathway or footprint: it's a benchmark, not another region to track.
+    if (pctChange || metric === "per_capita") {
+      const actual = years.map(y => regionMetricValue(UK_KEY, y, metric));
+      series.push({
+        key: UK_KEY,
+        isReference: true,
+        label: metric === "per_capita" ? "UK average" : "UK",
+        color: cssVar("--text-muted"),
+        actual: actual,
+        values: pctChange ? actual.map(v => (v / actual[0] - 1) * 100) : actual,
+        footprint: null
+      });
+    }
 
     const lastActualYear = years[years.length - 1];
     const chartMinYear = years[0];
@@ -1302,10 +1394,11 @@
         const idx = years.indexOf(year);
         return idx >= 0 ? s.values[idx] : null;
       }
-      if (year >= s.targetYear) return 0;
+      if (s.isReference) return null;
+      if (year >= s.targetYear) return floorVal;
       const lastVal = s.values[s.values.length - 1];
       const t = (year - lastActualYear) / (s.targetYear - lastActualYear);
-      return Math.max(0, lastVal * (1 - t));
+      return Math.max(floorVal, lastVal + (floorVal - lastVal) * t);
     }
 
     const W = 860, H = 320;
@@ -1318,18 +1411,21 @@
     container.appendChild(svg);
 
     const autoMax = Math.max(...series.flatMap(s => s.values.concat((s.footprint || []).filter(v => v !== null))));
-    const maxVal = (currentScaleMode === "fixed" ? trendGlobalMax(metric, null, showFootprint) : autoMax) * 1.08;
+    // The % axis has a little headroom above 0, as some regions rose slightly before falling.
+    const maxVal = pctChange
+      ? Math.max(5, autoMax * 1.08)
+      : (currentScaleMode === "fixed" ? trendGlobalMax(metric, null, showFootprint) : autoMax) * 1.08;
     const xScale = year => M.left + ((year - chartMinYear) / (chartMaxYear - chartMinYear)) * plotW;
-    const yScale = v => M.top + plotH - (v / maxVal) * plotH;
+    const yScale = v => M.top + plotH - ((v - floorVal) / (maxVal - floorVal)) * plotH;
 
     // gridlines + y ticks
     const yTicks = 5;
     for (let t = 0; t <= yTicks; t++) {
-      const val = (maxVal / yTicks) * t;
+      const val = pctChange ? -100 + 20 * t : (maxVal / yTicks) * t;
       const yy = yScale(val);
       el("line", { x1: M.left, x2: M.left + plotW, y1: yy, y2: yy, stroke: cssVar("--gridline"), "stroke-width": "1" }, svg);
       const txt = el("text", { x: M.left - 8, y: yy + 4, "text-anchor": "end", fill: cssVar("--text-muted"), "font-size": "11" }, svg);
-      txt.textContent = fmtAxisValue(metric, val);
+      txt.textContent = pctChange ? val + "%" : fmtAxisValue(metric, val);
     }
 
     // x ticks
@@ -1346,7 +1442,7 @@
     // net-zero pathway (3,3 at 0.3 opacity) and much stronger, so the two dashed styles can't be
     // confused. Drawn first so every solid territorial line sits on top of it.
     if (showFootprint) {
-      series.forEach(s => {
+      series.filter(s => s.footprint).forEach(s => {
         let d = "";
         let pen = "M";
         years.forEach((y, i) => {
@@ -1362,15 +1458,17 @@
     series.forEach(s => {
       let d = "";
       years.forEach((y, i) => { d += (i === 0 ? "M" : "L") + xScale(y).toFixed(1) + "," + yScale(s.values[i]).toFixed(1) + " "; });
-      el("path", { d: d, fill: "none", stroke: s.color, "stroke-width": "2", "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+      const path = el("path", { d: d, fill: "none", stroke: s.color, "stroke-width": "2", "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+      if (s.isReference) path.setAttribute("class", "uk-reference");
       const lastX = xScale(lastActualYear), lastY = yScale(s.values[s.values.length - 1]);
       el("circle", { cx: lastX, cy: lastY, r: "5", fill: s.color, stroke: cssVar("--surface-1"), "stroke-width": "2" }, svg);
+      if (s.isReference) return;
 
       // dashed "required pathway" continuation, to this region's own target year — kept light
       // (low opacity, thin, tight dashes) so it reads as a background guide, not a fourth data
       // line competing with the actual (solid, full-weight) trend lines above it.
       el("line", {
-        x1: lastX, y1: lastY, x2: xScale(s.targetYear), y2: yScale(0),
+        x1: lastX, y1: lastY, x2: xScale(s.targetYear), y2: yScale(floorVal),
         stroke: s.color, "stroke-width": "1.5", "stroke-dasharray": "3,3", opacity: "0.3"
       }, svg);
     });
@@ -1383,7 +1481,7 @@
       { year: TARGET_NET_ZERO_YEAR, label: "2050: Net zero — HCC & UK Gov" }
     ];
     const nzLabelEls = NET_ZERO_MARKERS.map(m => {
-      const nzX = xScale(m.year), nzY = yScale(0);
+      const nzX = xScale(m.year), nzY = yScale(floorVal);
       el("circle", { cx: nzX, cy: nzY, r: "4", fill: cssVar("--text-muted") }, svg);
       const nzLabel = el("text", { x: nzX - 8, y: nzY - 10, "text-anchor": "end", "font-size": "10.5", "font-weight": "700", fill: cssVar("--text-secondary") }, svg);
       nzLabel.textContent = m.label;
@@ -1407,7 +1505,8 @@
       const nameText = el("text", { x: labelX + 10, y: item.y + 4, "font-size": "12", "font-weight": "700", fill: item.color }, svg);
       nameText.textContent = item.label;
       const valText = el("tspan", { fill: cssVar("--text-secondary"), "font-weight": "500" });
-      valText.textContent = "  " + fmtAxisValue(metric, item.values[item.values.length - 1]) + unitShort(metric);
+      const lastVal = item.values[item.values.length - 1];
+      valText.textContent = "  " + (pctChange ? fmtPct(lastVal) : fmtAxisValue(metric, lastVal) + unitShort(metric));
       nameText.appendChild(valText);
       return nameText;
     });
@@ -1458,8 +1557,15 @@
         ttTitle(tt, String(year) + (isFuture ? " — required pathway" : ""));
         series.forEach(s => {
           const val = valueAtYear(s, year);
-          let text = fmtValue(metric, val) + " " + unitShort(metric);
-          if (!isFuture && idx > 0) {
+          if (val === null) return;
+          let text;
+          if (pctChange) {
+            const actual = s.actual[0] * (1 + val / 100);
+            text = fmtPct(val) + " since " + chartMinYear + " (" + fmtValue(metric, actual) + " " + unitShort(metric) + ")";
+          } else {
+            text = fmtValue(metric, val) + " " + unitShort(metric);
+          }
+          if (!pctChange && !isFuture && idx > 0) {
             text += " (" + fmtPct((val - s.values[idx - 1]) / s.values[idx - 1] * 100) + " vs " + years[idx - 1] + ")";
           }
           ttRow(tt, s.color, s.label, text);
@@ -1467,7 +1573,7 @@
           if (fv !== null) {
             ttSubRow(tt, "Consumption footprint (est.)", fmtValue(metric, fv) + " " + unitShort(metric) + " (× " + ukFootprintRatio(year).toFixed(2) + ")", false, metric !== "per_capita");
           }
-          ttPopulationRow(tt, s.key, year, metric, false, true);
+          if (!s.isReference) ttPopulationRow(tt, s.key, year, metric, false, true);
         });
       });
     });
@@ -1476,7 +1582,11 @@
     // legend
     const legendWrap = document.createElement("div");
     legendWrap.className = "legend";
-    series.forEach(s => legendWrap.appendChild(legendItemLine(s.color, s.label)));
+    series.forEach(s => {
+      const item = legendItemLine(s.color, s.label);
+      if (s.isReference) item.classList.add("is-reference");
+      legendWrap.appendChild(item);
+    });
     if (showFootprint) legendWrap.appendChild(legendItemDashed("Estimated consumption footprint, to " + footprintLatestYear()));
     container.appendChild(legendWrap);
 
@@ -1490,7 +1600,9 @@
     const prevValues = regions.map(r => regionMetricValue(r.key, py, metric));
 
     const W = 860, H = 320;
-    const M = { top: 20, right: 40, bottom: 40, left: 64 };
+    // The UK average, as a line across the bars. Per person only: on totals it would flatten them.
+    const ukValue = metric === "per_capita" ? regionMetricValue(UK_KEY, ly, metric) : null;
+    const M = { top: 20, right: ukValue === null ? 40 : 84, bottom: 40, left: 64 };
     const plotW = W - M.left - M.right;
     const plotH = H - M.top - M.bottom;
 
@@ -1498,7 +1610,7 @@
     svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     container.appendChild(svg);
 
-    const maxVal = (currentScaleMode === "fixed" ? trendGlobalMax(metric, ly) : Math.max(...values)) * 1.2;
+    const maxVal = (currentScaleMode === "fixed" ? trendGlobalMax(metric, ly) : Math.max(...values, ukValue || 0)) * 1.2;
     const yScale = v => M.top + plotH - (v / maxVal) * plotH;
 
     const yTicks = 5;
@@ -1513,6 +1625,7 @@
 
     const slotW = plotW / regions.length;
     const barW = Math.min(140, slotW * 0.5);
+    const valueLabels = [];
 
     regions.forEach((r, i) => {
       const value = values[i];
@@ -1525,6 +1638,7 @@
 
       const valText = el("text", { x: cx, y: barY - 10, "text-anchor": "middle", "font-size": "13", "font-weight": "700", fill: cssVar("--text-primary") }, svg);
       valText.textContent = fmtAxisValue(metric, value) + " " + unitShort(metric);
+      valueLabels.push(valText);
 
       const label = el("text", { x: cx, y: M.top + plotH + 24, "text-anchor": "middle", "font-size": "12.5", fill: cssVar("--text-secondary") }, svg);
       label.textContent = r.label;
@@ -1542,7 +1656,24 @@
       });
     });
 
-    buildTrendTableLatest(ly, regions, values, metric);
+    if (ukValue !== null) {
+      const y = yScale(ukValue), x2 = M.left + plotW;
+      // Surface-coloured edge under the grey, so the line shows on any bar colour.
+      el("line", { x1: M.left, x2: x2, y1: y, y2: y, stroke: cssVar("--surface-1"), "stroke-width": "4", "pointer-events": "none" }, svg);
+      el("line", { class: "uk-reference", x1: M.left, x2: x2, y1: y, y2: y, stroke: cssVar("--text-secondary"), "stroke-width": "2", "pointer-events": "none" }, svg);
+      [["UK average", -2, "700"], [fmtAxisValue(metric, ukValue) + " " + unitShort(metric), 12, "500"]].forEach(([text, dy, weight]) => {
+        const t = el("text", { x: x2 + 8, y: y + dy, "font-size": "12", "font-weight": weight, fill: cssVar("--text-secondary") }, svg);
+        t.textContent = text;
+      });
+      // A bar just below the average has its value label right where the line runs, so move that
+      // label to sit just above the line.
+      valueLabels.forEach(t => {
+        const labelY = Number(t.getAttribute("y"));
+        if (labelY + 2 > y - 4 && labelY - 11 < y + 4) t.setAttribute("y", y - 6);
+      });
+    }
+
+    buildTrendTableLatest(ly, regions, values, metric, ukValue);
   }
 
   function legendItemLine(color, label) {
@@ -1591,7 +1722,9 @@
     const thead = document.createElement("thead");
     const htr = document.createElement("tr");
     const fpSeries = series.filter(s => s.footprint);
-    ["Year"].concat(series.map(s => s.label + " (" + unitLabel(metric) + ")"))
+    const pctChange = pctChangeActive();
+    const unit = pctChange ? "% change since " + years[0] + (metric === "total" ? "" : ", per person") : unitLabel(metric);
+    ["Year"].concat(series.map(s => s.label + " (" + unit + ")"))
       .concat(fpSeries.map(s => s.label + " consumption footprint, est. (" + unitLabel(metric) + ")")).forEach(h => {
         const th = document.createElement("th"); th.textContent = h; htr.appendChild(th);
       });
@@ -1600,7 +1733,7 @@
     const tbody = document.createElement("tbody");
     years.forEach((y, i) => {
       const tr = document.createElement("tr");
-      const cells = [y].concat(series.map(s => fmtValue(metric, s.values[i])))
+      const cells = [y].concat(series.map(s => (pctChange ? fmtPct(s.values[i]) : fmtValue(metric, s.values[i]))))
         .concat(fpSeries.map(s => (s.footprint[i] === null ? "–" : fmtValue(metric, s.footprint[i]))));
       cells.forEach(v => { const td = document.createElement("td"); td.textContent = v; tr.appendChild(td); });
       tbody.appendChild(tr);
@@ -1609,7 +1742,7 @@
     wrap.appendChild(table);
   }
 
-  function buildTrendTableLatest(ly, regions, values, metric) {
+  function buildTrendTableLatest(ly, regions, values, metric, ukValue) {
     const wrap = document.getElementById("trend-table");
     clearNode(wrap);
     const table = document.createElement("table");
@@ -1620,9 +1753,11 @@
     thead.appendChild(htr);
     table.appendChild(thead);
     const tbody = document.createElement("tbody");
-    regions.forEach((r, i) => {
+    const rows = regions.map((r, i) => [r.label, values[i]]);
+    if (ukValue !== null) rows.push(["UK average", ukValue]);
+    rows.forEach(([label, value]) => {
       const tr = document.createElement("tr");
-      [r.label, fmtValue(metric, values[i])].forEach(v => { const td = document.createElement("td"); td.textContent = v; tr.appendChild(td); });
+      [label, fmtValue(metric, value)].forEach(v => { const td = document.createElement("td"); td.textContent = v; tr.appendChild(td); });
       tbody.appendChild(tr);
     });
     table.appendChild(tbody);
@@ -2079,14 +2214,30 @@
       (share === null ? "." : " — equivalent to " + fmtRatioPct(share) + " of estimated local electricity demand (generation and demand aren't directly connected via the shared national grid).");
   }
 
+  function yearSpan(years) {
+    return years[0] + "–" + years[years.length - 1];
+  }
+
+  // The generation dialog's "Coverage" row, built from the data so it stays right whether or not
+  // DESNZ is currently a year ahead on generation.
+  function generationCoverageText() {
+    const shown = energyLatestGenerationYear();
+    const published = ENERGY_DATA.meta.generation_years[ENERGY_DATA.meta.generation_years.length - 1];
+    let text = "Shown for " + yearSpan(energyGenerationYears()) + ". 2014 is the first year DESNZ publishes it at local authority level.";
+    if (published > shown) {
+      text += " DESNZ has also published " + published + ", which is left out until its emissions and consumption figures for that year are available, so that every chart here covers the same year.";
+    }
+    return text;
+  }
+
   function buildGenerationChart(regionKey) {
     const container = document.getElementById("generation-chart");
     if (!container || !ENERGY_DATA) return;
     clearNode(container);
-    const years = energyGenerationYears();
-    const gy = energyLatestGenerationYear();
     const view = currentView;
     const metric = currentMetric;
+    const years = energyGenerationYears();
+    const gy = energyLatestGenerationYear();
     const unit = currentEnergyUnit;
 
     const metricLabel = metric === "total"
@@ -2549,8 +2700,8 @@
   // axisNote is the chart's live fixed-scale setter sentence, appended as the final method row.
   // It answers "why is the axis this high" — the wrong first sentence for a general reader, and
   // exactly what someone auditing the chart came for, so it belongs last and inside the method
-  // block. dynamicIntro is the opposite case: a finding worth leading with, currently only the
-  // generation chart's demand comparison.
+  // block. dynamicIntro is the opposite case: a finding worth leading with, currently the trend
+  // chart's reason for the fall and the generation chart's demand comparison.
   //
   // Any summary/readIt/method string may contain [[key|label]], rendered by renderRichText as an
   // inline button opening that entry. Each concept is explained in exactly one dialog and linked
@@ -2562,7 +2713,7 @@
       summary: "This tool compares greenhouse gas emissions and energy use for Hampshire's councils, today's and the proposed new ones, and it's a work in progress we'd like comments on.",
       readIt: [
         "Pick a council, a proposed unitary, or Hampshire and the Solent. You'll see how its emissions have changed since 2005 and which sectors they come from. You can also see how much renewable energy it generates and how much energy it uses.",
-        "The proposed unitaries are provisional while the Government reviews its reorganisation decision. See [[region-toggle|Choosing a region]].",
+        "The proposed unitaries are provisional until the Government makes its final reorganisation decision. See [[region-toggle|Choosing a region]].",
         "Switch to per-person figures to compare areas of different sizes.",
         "We're still building it. Charts and figures may change, and you may spot mistakes.",
         "Tell us what you think: what's useful, what's confusing, and what's missing, using [[https://www.winacc.org.uk/contact/|WinACC's contact page]]."
@@ -2578,17 +2729,17 @@
       readIt: [
         "\"Historic districts\" are the 11 district and borough councils that exist today, under Hampshire County Council's two-tier system.",
         "\"Current unitaries\" are Portsmouth, Southampton and the Isle of Wight, each already covering only its own area.",
-        "\"Proposed unitaries (provisional)\" are the four authorities the Government chose in March 2026 to replace all 14 of the above. It has since withdrawn that decision to review it, so treat their figures as provisional until it decides again, expected early 2027.",
+        "\"Proposed unitaries (provisional)\" are the four authorities the Government currently prefers to replace the 11 districts, Portsmouth and Southampton. This isn't a final decision, so treat their figures as provisional.",
         "\"Hampshire and the Solent\" is the Combined County Authority above all of them. It already exists, and its figures don't depend on how the reorganisation is decided."
       ],
       method: [
-        ["The reorganisation", "In March 2026 the Government decided to replace the 11 districts and 3 current unitaries with four mainland unitaries: North Hampshire, Mid-Hampshire, South East Hampshire and South West Hampshire. Portsmouth would join South East Hampshire and Southampton would join South West Hampshire. The Isle of Wight would stay as it is. The proposed unitaries here follow that decision, because it's the only structure the Government has chosen so far."],
-        ["Parishes that move", "Under the March 2026 decision, three of the four new unitaries would also gain parishes moving out of a Mid-Hampshire district. South East Hampshire would gain Clanfield, Horndean and Rowlands Castle from East Hampshire, and Newlands from Winchester. South West Hampshire would gain Totton and Eling, Marchwood, Hythe and Dibden and Fawley from New Forest, and Chilworth, Nursling and Rownhams and Valley Park from Test Valley."],
+        ["The reorganisation", "On 10 December 2026 the Government said it was minded to replace Hampshire County Council, the 11 districts, Portsmouth and Southampton with four mainland unitaries: North Hampshire, Mid-Hampshire, South East Hampshire and South West Hampshire. Portsmouth would join South East Hampshire and Southampton would join South West Hampshire. The Isle of Wight would stay as it is. The proposed unitaries here follow that decision."],
+        ["Parishes that move", "Two of the four new unitaries would also gain parishes moving out of a Mid-Hampshire district. South East Hampshire would gain Clanfield, Horndean and Rowlands Castle from East Hampshire, and Newlands from Winchester. South West Hampshire would gain Chilworth, Nursling and Rownhams and Valley Park from Test Valley. New Forest would stay whole within Mid-Hampshire."],
         ["Calculated here", "No official sub-district emissions data exists, so each affected district's contribution is apportioned by 2021 Census parish population share rather than left as a whole-district guess. [[general-methodology|Full methodology & sources]] gives the exact fractions, and where the method is weakest."],
         ["Hampshire and the Solent", "The Combined County Authority established 4 June 2026 (SI 2026/595), covering the whole of Hampshire plus Portsmouth, Southampton and the Isle of Wight. Its footprint doesn't depend on where any moving parish ends up, since they all stay inside it either way."],
         ["What districts show", "Historic districts and current unitaries always show today's whole-district figures, never an LGR-adjusted fragment — even where one of them also contributes a population-weighted slice to a neighbouring proposed unitary's total."],
-        ["Current status", "On 7 September 2026 the Government withdrew the March decision following updated legal advice, while Hampshire County Council was seeking a judicial review. On 29 October 2026 it said all options and proposals remain under consideration, with an outcome by early 2027, shadow council elections in May 2028 and new councils from 2029. May 2027 elections go ahead on existing council boundaries. Once the Government decides, the proposed unitaries here will be recalculated to match. The historic districts, current unitaries, Hampshire and Hampshire and the Solent won't change."],
-        ["Source", "Ministry of Housing, Communities and Local Government, “Local government reorganisation moves forward in five counties”, 29 October 2026; Minister for Local Government's withdrawal letter to council leaders, 7 September 2026."]
+        ["Current status", "This is a \"minded-to\" decision, not a final one. The Government's [[https://www.gov.uk/government/calls-for-evidence/local-government-reorganisation-in-hampshire-isle-of-wight-portsmouth-and-southampton-further-representations/local-government-reorganisation-in-hampshire-isle-of-wight-portsmouth-and-southampton-further-representations|call for representations]] runs from 10 December 2026 to 12 January 2027. A final decision and Parliamentary approval would follow. Elections to the new councils are expected in May 2028, and they would take over services on 1 April 2029. The decision replaces one made in March 2026 and withdrawn on 7 September 2026, which would also have moved four New Forest parishes (around Totton, Marchwood, Hythe and Fawley) to South West Hampshire. If the final boundaries differ, the proposed unitaries here will be recalculated to match. The historic districts, current unitaries, Hampshire and Hampshire and the Solent won't change."],
+        ["Source", "Minister for Local Government's [[https://questions-statements.parliament.uk/written-statements/detail/2026-12-10/hcws568|written statement HCWS568]], 10 December 2026; Hampshire County Council, [[https://www.hants.gov.uk/News/20261210LGR_minded_to_decision|“Government sets out possible new councils for Hampshire and the Solent area”]], 10 December 2026."]
       ]
     },
     "metric-toggle": {
@@ -2652,10 +2803,13 @@
     "trend-chart": {
       title: "Total emissions over time",
       summary: "Total greenhouse gas emissions for each year 2005–2024, summed across all sectors.",
+      dynamicIntro: () => trendFallNoteText,
       readIt: [
         "The chart shows the selected region in context: itself, the proposed unitary it rolls up to, and Hampshire and the Solent. Picking Eastleigh shows Eastleigh, South West Hampshire and Hampshire and the Solent.",
         "Tick \"Compare all constituents\" to see every sibling instead — all historic districts within the selected unitary, or all unitaries within Hampshire and the Solent.",
+        "The grey line is the UK average per person. It's hidden for totals, where the UK would dwarf every area here, but shown in the % change view.",
         "In the historical view, faint dashed lines are a straight-line pathway from each region's latest figure to zero at its own net-zero target.",
+        "Tick \"Show % change since 2005\" there to compare how fast areas have cut emissions, whatever their size or starting level. A bigger fall doesn't mean lower emissions today.",
         "Also in the historical view, tick \"Add estimated consumption footprint\" to add each region's emissions from what its residents buy, including imports. See [[footprint-toggle|Estimated consumption footprint]]."
       ],
       axisNote: () => trendScaleNoteText,
@@ -2663,6 +2817,24 @@
         ["Source", "DESNZ UK local authority and regional greenhouse gas emissions statistics, 2005–2024 (published 25 June 2026)."],
         ["Basis", "Territorial emissions — CO2, CH4 and N2O, combined as CO2e — summed across all eight sectors."],
         ["Official vs calculated here", "Historic districts and current unitaries are DESNZ's own published district figures. The four proposed unitaries and Hampshire and the Solent are calculated by summing those district figures, and are not official published figures. See [[general-methodology|Full methodology & sources]]."],
+        ["Why electricity emissions fell", () => {
+          const mix = ENERGY_DATA.meta.dukes_electricity_mix;
+          const ly = latestYear();
+          return "Coal generated about a third of the UK's electricity in 2005. The last coal power station closed in September 2024. Over the same period, renewables grew from " +
+            Math.round(mix[DATA.meta.years[0]].greenPct) + "% of Great Britain's generation to " + Math.round(mix[ly].greenPct) + "% in " + ly +
+            ". These were national changes, not local ones. See [[generation-chart|Renewable electricity generation]] for how the grid pools power, and DESNZ's [[https://www.gov.uk/government/statistics/electricity-chapter-5-digest-of-united-kingdom-energy-statistics-dukes|electricity statistics]].";
+        }],
+        ["Cleaner power or less use?", () => trendElectricityUseText],
+        ["Calculated here", "Electricity's share of the fall adds up DESNZ's electricity sub-sectors (domestic, commercial, industrial, public sector and agricultural) in the first and latest years. DESNZ counts power station emissions where the electricity is used, not where it's generated. Shares use total emissions, even when the chart shows per-person figures."],
+        ["UK average", () => {
+          const ly = latestYear();
+          const industry = key => { const yd = DATA.regions[key].years[ly]; return yd.sectors_kt_co2e.Industry / yd.population_thousands; };
+          return "Calculated here from the same DESNZ dataset: the UK total divided by the population of every UK local authority. It includes the small amount DESNZ can't assign to any authority. Being below it doesn't necessarily mean greener living. Hampshire and the Solent has little heavy industry (" +
+            fmtAxisValue("per_capita", industry("hampshire-solent")) + " t per person in " + ly + "), and these figures leave out emissions from making the imported goods people buy.";
+        }],
+        ["% change since 2005", "Calculated here: each year's figure compared with the same region's 2005 figure, the first year DESNZ publishes. It follows the \"Per person\" or \"Totals\" setting, which matters where population has grown. Areas that started with unusually high emissions can show large falls from a single cause, as New Forest does. The estimated consumption footprint isn't available in this view."],
+        ["New Forest", "Most of New Forest's fall came from large industrial installations, not electricity: DESNZ's figures for them drop from about 1,400 kt CO2e in 2005 to about 100 kt in 2014. That also affects every larger region that includes New Forest."],
+        ["Further reading", "WinACC's reports explain the trends in more detail: [[https://www.winacc.org.uk/winchester-district-the-desnz-data-on-greenhouse-gas-emissions-from-2005-to-2023-published-4-july-2025/|Winchester District, 2005–2023]], [[https://www.winacc.org.uk/hampshire-and-the-solent-the-desnz-data-on-greenhouse-gas-emissions-from-2005-to-2023-published-4-july-2025/|Hampshire and the Solent, 2005–2023]] and the earlier [[https://www.winacc.org.uk/wp-content/uploads/2021/10/greenhouse-gas-emissions-in-winchester-district-2021-web-version.pdf|Winchester District, 2005–2019 (PDF)]]. DESNZ revises past years, so their figures may differ from those here."],
         ["Target pathways", "Winchester's dashed line targets 2030, its district-wide carbon-neutral target from its Carbon Neutrality Action Plan. Every other region has no target of its own yet, so its line targets 2050: the Hampshire County Council area target, aligned to the UK Government's legally-binding 2050 target."],
         ["Caveat", "A target pathway is the simplest honest read of the numbers, not a modelled decarbonisation forecast — real pathways are rarely a straight line."],
         ["Fixed scale", "This chart uses one site-wide maximum, across all 20 regions and both GWP horizons, rather than a per-tier or per-horizon one. See [[scale-mode-toggle|Fixed vs auto scale]]."]
@@ -2751,7 +2923,7 @@
       axisNote: () => generationScaleNoteText,
       method: [
         ["Source", "DESNZ regional renewable electricity statistics, by local authority."],
-        ["Coverage", "Generation data starts in 2014, the first year DESNZ publishes it at local authority level. Consumption data runs 2005–2024, so the demand comparison is only available from 2014 onward."],
+        ["Coverage", generationCoverageText],
         ["Why the grid matters", "Electricity from a local wind farm or solar array isn't routed to local homes and businesses. It's exported to the grid and pooled with generation from everywhere else, while local demand draws from that same shared pool. A ratio near or above 100% means an area generates roughly as much renewable electricity as it consumes in total — not that it's disconnected from the grid, or self-sufficient in practice."],
         ["Suppressed figures", "DESNZ suppresses some small per-technology figures, shown as \"[X]\" in its source workbook, to avoid revealing individual plants' output. This mainly affects Wind, Hydro and Bioenergy in these mostly solar-dominated local authorities. This site treats a suppressed cell as 0 for its own technology, and folds the resulting small gap against DESNZ's own published total into \"Other\", so the bars always sum exactly to DESNZ's figure."],
         ["Demand comparison", "The electricity consumption figure behind it is published in ktoe and converted here to MWh — see [[energy-unit-toggle|MWh-based vs ktoe-based units]]. The energy unit toggle doesn't change the percentage, since it's a ratio of two totals."],
@@ -2793,17 +2965,17 @@
         ["Basis", "Territorial emissions — what physically happens within the area's boundary — in kt CO2e (thousand tonnes carbon dioxide equivalent), combining CO2, methane (CH4) and nitrous oxide (N2O)."],
         ["Time horizon", "The default \"100-year\" view is DESNZ's own published figures, weighting CH4 and N2O by their 100-year Global Warming Potential (IPCC AR5: CH4 = 28, N2O = 265, CO2 = 1). The \"20-year\" view is calculated by this site, not DESNZ, by reweighting the same gas quantities using GWP20. See [[horizon-toggle|100-year vs 20-year time horizon]]."],
         ["Historic districts & current unitaries", "The 11 historic districts (Basingstoke and Deane, East Hampshire, Eastleigh, Fareham, Gosport, Hart, Havant, New Forest, Rushmoor, Test Valley, Winchester) and 3 current unitaries (Portsmouth, Southampton, Isle of Wight) are DESNZ's own published district figures, used whole and unadjusted. Each represents the area as it exists today, not an LGR-adjusted fragment."],
-        ["Mid-Hampshire boundary", "East Hampshire + Winchester + New Forest + Test Valley, per the Government's March 2026 decision, now withdrawn and under review (see [[region-toggle|Choosing a region]]), each scaled down to exclude the parishes moving to South East and South West Hampshire under the same decision. No official sub-district emissions data exists, so each district's contribution is reduced by its 2021 Census parish population share instead: East Hampshire to 82.0%, Winchester to 97.7%, New Forest to 61.0%, Test Valley to 88.8%."],
-        ["Limits of the population split", "Apportioning by population assumes every category is spread proportionally to population. That understates the share moving out for anything geographically concentrated rather than evenly spread across a district — see South West Hampshire below for a concrete case."],
+        ["Mid-Hampshire boundary", "East Hampshire + Winchester + New Forest + Test Valley, per the Government's minded-to decision of 10 December 2026 (see [[region-toggle|Choosing a region]]). New Forest is included whole. The other three are scaled down to exclude the parishes moving to South East and South West Hampshire under the same decision. No official sub-district emissions data exists, so each one's contribution is reduced by its 2021 Census parish population share instead: East Hampshire to 82.0%, Winchester to 97.7%, Test Valley to 88.8%."],
+        ["Limits of the population split", "Apportioning by population assumes every category is spread proportionally to population. That can overstate or understate the share moving out for anything that isn't, such as farmland, a motorway or a single large industrial site. New Forest's oil refinery and gas-fired power station aren't affected, because that district isn't split."],
         ["North Hampshire boundary", "Basingstoke and Deane + Hart + Rushmoor, whole districts. No parishes move in or out, so no population weighting is needed."],
         ["South East Hampshire boundary", "Fareham + Gosport + Havant + Portsmouth, whole districts, plus the parishes moving in from Mid-Hampshire: 18.0% of East Hampshire (Clanfield, Horndean, Rowlands Castle) and 2.3% of Winchester (Newlands), by the same 2021 Census parish population share method."],
-        ["South West Hampshire boundary", "Eastleigh + Southampton, whole districts, plus the parishes moving in from Mid-Hampshire: 39.0% of New Forest (Totton and Eling, Marchwood, Hythe and Dibden, Fawley) and 11.2% of Test Valley (Chilworth, Nursling and Rownhams, Valley Park), by the same method. Note the concentration problem: Fawley (Esso's oil refinery) and Marchwood (the gas-fired power station) are together only around 11% of New Forest's population. The population split spreads that district's industrial energy consumption 61%/39% between Mid- and South West Hampshire, so a large share stays attributed to Mid-Hampshire even though the sites driving it sit in the parishes moving here."],
-        ["Isle of Wight, Portsmouth, Southampton", "Unaffected by the LGR decision as separate regions in their own right. The Isle of Wight stays a standalone unitary under the new structure too; Portsmouth and Southampton would be absorbed into South East and South West Hampshire respectively under the March 2026 decision, but their own figures here are simply today's DESNZ district totals."],
+        ["South West Hampshire boundary", "Eastleigh + Southampton, whole districts, plus the parishes moving in from Mid-Hampshire: 11.2% of Test Valley (Chilworth, Nursling and Rownhams, Valley Park), by the same method."],
+        ["Isle of Wight, Portsmouth, Southampton", "Unaffected by the LGR decision as separate regions in their own right. The Isle of Wight stays a standalone unitary under the new structure too; Portsmouth and Southampton would be absorbed into South East and South West Hampshire respectively under the minded-to decision, but their own figures here are simply today's DESNZ district totals."],
         ["Hampshire and the Solent boundary", "Hampshire County Council + Portsmouth + Southampton + Isle of Wight, per the Hampshire and the Solent Combined County Authority Regulations 2026 (SI 2026/595). Hampshire CC isn't itself a DESNZ-reporting unit, so this is modelled as the sum of all 11 current Hampshire districts plus Portsmouth, Southampton and the Isle of Wight, using whole-district figures throughout. No parish-level adjustment is needed, since it doesn't matter which new unitary those parishes end up in — they stay inside Hampshire and the Solent either way. Equivalently, it's the sum of the four proposed unitaries plus the Isle of Wight, which this site's data pipeline checks against directly."],
         ["Population / per-person", "DESNZ mid-year population estimates, included in the same dataset, summed the same way as emissions for each region — and scaled down per district for Mid-Hampshire, South East and South West Hampshire, as above."],
         ["Update cycle", () => "DESNZ typically publishes new figures each summer, roughly 18–24 months behind the current year. This site's data was last refreshed " + formatIsoDate(DATA.meta.generated) + ", and is updated manually when a new release lands."],
         ["Comparing to other published figures", "DESNZ revises prior years' figures on every release, not just the newest year, so a district's total for a given year can shift slightly between releases. A figure quoted elsewhere — a council webpage, a climate action plan — may be citing an earlier DESNZ release than this site uses. Check the release date before assuming a discrepancy is an error in either source."],
-        ["Energy data", "Renewable electricity generation by technology (2014–2024) and energy consumption by fuel (2005–2024), both from DESNZ at local authority level, aggregated to every region here the same way as the emissions figures. See [[generation-chart|Renewable electricity generation by technology]] and [[consumption-chart|Energy consumption by fuel]] for category grouping and unit conversions."],
+        ["Energy data", () => "Renewable electricity generation by technology (" + yearSpan(energyGenerationYears()) + ") and energy consumption by fuel (" + yearSpan(energyConsumptionYears()) + "), both from DESNZ at local authority level, aggregated to every region here the same way as the emissions figures. See [[generation-chart|Renewable electricity generation by technology]] and [[consumption-chart|Energy consumption by fuel]] for category grouping and unit conversions."],
         ["Estimated footprint", "The trend chart's optional footprint line is the one figure not built from DESNZ local data alone. It scales each area's territorial figure by a UK-wide ratio: UK consumption-based emissions, from DEFRA's carbon footprint statistics, divided by the total of every UK local authority's territorial emissions. See [[footprint-toggle|Estimated consumption footprint]]."],
         ["Data & code", "Every emissions figure traces back to the single published DESNZ CSV linked below, with the affected districts' contributions scaled using 2021 Census parish population shares. Apart from the optional footprint estimate above, nothing else here is estimated or modelled."],
         ["Licence", "Contains public sector information licensed under the Open Government Licence v3.0."]
@@ -3019,8 +3191,8 @@
     history.replaceState(null, "", url.pathname + url.search + url.hash);
   }
 
-  // The four proposed unitaries follow the Government's March 2026 LGR decision, which it withdrew
-  // on 7 September 2026 pending a fresh decision (expected early 2027) — so selecting one shows a
+  // The four proposed unitaries follow the Government's "minded-to" LGR decision of 10 December
+  // 2026, which isn't final (representations close 12 January 2027) — so selecting one shows a
   // "Provisional boundaries" chip that opens the "Choosing a region" dialog explaining why.
   function syncProvisionalChip() {
     const chip = document.getElementById("provisional-chip");
@@ -3133,6 +3305,11 @@
       setCompareMode(ev.target.checked ? "constituents" : "context");
     });
 
+    document.getElementById("pct-change-toggle").addEventListener("change", (ev) => {
+      pctChangePref = ev.target.checked;
+      buildTrendChart();
+    });
+
     document.getElementById("footprint-toggle").addEventListener("change", (ev) => {
       footprintPref = ev.target.checked;
       buildTrendChart();
@@ -3205,7 +3382,7 @@
   // rather than a per-deploy flag, so the release ships the same code the tests ran against. The
   // dev banner links to PUBLIC_URL, where a release is hosted, so anyone who lands on the dev copy
   // can find the stable one.
-  const PUBLIC_URL = "https://cann.network/emissions";
+  const PUBLIC_URL = "https://emissions.winacc.org.uk/";
   const DEV_HOST = "garethj.github.io";
   const DEV_PATH = "hampshire-emissions-explorer";
 
