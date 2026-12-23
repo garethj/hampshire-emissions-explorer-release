@@ -20,9 +20,10 @@
   // separate from whether the line actually shows (footprintActive()), so switching to a view or
   // horizon where it's unavailable and back again restores their choice rather than clearing it.
   let footprintPref = false;
-  // Whether the trend chart shows % change instead of emissions: since the first year in the
-  // historical view, since the year before in the latest-year view (see pctChangeBaseYear()).
-  let pctChangePref = false;
+  // Whether the charts show % change instead of amounts: since the first year in the historical view,
+  // since the year before in the latest-year view. Two exceptions: see buildGenerationChart() and
+  // buildConsumptionChart().
+  let showChange = false;
   // "kwh" (GWh / kWh per person) | "toe" (ktoe / toe per person) — shared display unit for the
   // generation and consumption charts, which otherwise show each dataset's own native unit (see
   // KTOE_TO_MWH below).
@@ -48,6 +49,7 @@
   // info modal (dynamicIntro below) rather than as a permanent on-page note, so region/year/
   // metric changes don't need a second render path just to keep this one sentence in sync.
   let generationNoteText = "";
+  let generationHiddenText = "";
 
   // "Why did emissions fall?" for the selected region: the trend dialog's dynamicIntro, and the
   // electricity-use comparison in its method rows. Recomputed on every buildTrendChart() call.
@@ -58,7 +60,7 @@
   // recomputed on every build*Chart() call for the chart in question and surfaced inside that
   // chart's info modal (dynamicIntro below), the same pattern as generationNoteText above. Useful
   // because the answer is rarely the obviously-selected region/year: for the sector, gas and trend
-  // charts it can come from the *other* GWP horizon entirely (see sectorTierMax/gasTierMax/
+  // charts it can come from the *other* GWP horizon entirely (see sectorTierRange/gasTierMax/
   // trendGlobalMax's own comments), and for per-person figures it can come from a region outside
   // the selected one's own tier (see tierScopeKey).
   let sectorScaleNoteText = "";
@@ -473,8 +475,9 @@
   }
 
   function fmtPct(n) {
-    const sign = n > 0 ? "+" : "";
-    return sign + n.toLocaleString("en-GB", { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + "%";
+    // Rounded first, so that a tiny fall is "0.0%", not "-0.0%".
+    const v = Math.round(n * 10) / 10 || 0;
+    return (v > 0 ? "+" : "") + v.toLocaleString("en-GB", { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + "%";
   }
 
   // population_thousands (e.g. 212.345) as a person count, rounded to the nearest hundred —
@@ -744,6 +747,23 @@
   // labels take less room.
   const NARROW_CHART = 560;
 
+  // The axis for bars that can run either side of zero: the largest scale at which every bar still fits
+  // with its figure beyond its end. Zero goes wherever that puts it, not in the middle, so a chart with
+  // one small negative doesn't lose half its width. `bars` is { value, valueText }; fontSize is 0 where
+  // the figures aren't beside the bars.
+  function fitBars(bars, room, fontSize) {
+    const side = negative => bars.filter(b => (b.value < 0) === negative)
+      .map(b => ({ size: Math.abs(b.value), text: fontSize && textWidth(b.valueText, fontSize) + 10 })).concat({ size: 0, text: 0 });
+    const left = side(true), right = side(false);
+    let scale = Infinity;
+    left.forEach(a => right.forEach(b => {
+      if (a.size + b.size) scale = Math.min(scale, (room - a.text - b.text) / (a.size + b.size));
+    }));
+    if (scale === Infinity) scale = room;
+    const zero = Math.max(...left.map(a => a.size * scale + a.text));
+    return { lo: -zero / scale, hi: (room - zero) / scale };
+  }
+
   // `description` is what a screen reader says in place of the drawing.
   function createChartSvg(container, W, H, description) {
     const title = document.getElementById(container.id + "-title").textContent;
@@ -792,11 +812,13 @@
   // One labelled horizontal bar per row, drawn from zero.
   //   rows: { label, value, valueText, color, tooltip(tt), spoken, bold, barClass }. `spoken` is the
   //     figure with its unit, for the description, where valueText leaves the unit out.
-  //   o: { lo, hi } is the axis, `lo` being 0 or negative; { rowH, gap, barH, fontSize, left, right }
+  //   o: { lo, hi } is the axis, `lo` being 0 or negative, or { fit } the bars it has to fit, for
+  //     fitBars() to work it out and allow for their figures; { rowH, gap, barH, fontSize, left, right }
   //     the layout beside the bars on a wide chart; { labelsLeft } lines the labels up on the left;
   //     { wholeRow } makes the whole row respond to the pointer, for bars that can be tiny.
   function drawBars(container, rows, o) {
     const W = chartWidth(container), narrow = W < NARROW_CHART;
+    if (o.fit) o = { ...o, right: 0, ...fitBars(o.fit, narrow ? W - 4 : W - o.left, narrow ? 0 : o.fontSize) };
     const M = narrow ? { top: 4, right: 2, bottom: 4, left: 2 } : { top: 10, right: o.right, bottom: 10, left: o.left };
     const plotW = W - M.left - M.right;
     const fontSize = narrow ? 13 : o.fontSize, lineH = 17;
@@ -844,24 +866,31 @@
 
   // The sector, gas and energy charts' historical view: one line per series, each named at its end so
   // that telling them apart doesn't rest on colour.
-  //   series: { name, color, values }, one value per year
-  //   o: { minVal, maxVal } is the axis; axisText(v) and valueText(v) format a figure without and with
+  //   series: { name, color, values }, one value per year, null where there's none to plot. Optionally
+  //     `nullText`, what to call a null, and `atLeast`, true for each year whose value is a minimum,
+  //     where the line is dashed.
+  //   o: { minVal, maxVal } is the axis, with { ticks } its gridlines if not five even steps; axisText(v) and valueText(v) format a figure without and with
   //     its unit; tooltip(tt, yearIndex) fills in the crosshair's tooltip.
   function drawLines(container, years, series, o) {
     const W = chartWidth(container), narrow = W < NARROW_CHART, H = narrow ? 320 : 340;
     const labelSize = narrow ? 11.5 : 12, lineH = narrow ? 13 : 15;
-    const labels = series.map(s => wrapText(s.name, W < 400 ? 78 : narrow ? 140 : 200, labelSize));
+    const last = years.length - 1;
+    const endName = s => {
+      if (s.values[last] !== null) return s.name;
+      const from = years[s.values.findLastIndex(v => v !== null) + 1];
+      return s.name + " (" + s.nullText + (from === years[last] ? " in " : " since ") + from + ")";
+    };
+    const labels = series.map(s => wrapText(endName(s), W < 400 ? 78 : narrow ? 140 : 200, labelSize));
     const labelW = Math.max(...labels.flat().map(line => textWidth(line, labelSize)));
-    const ticks = [0, 1, 2, 3, 4, 5].map(t => o.minVal + ((o.maxVal - o.minVal) / 5) * t);
+    const ticks = o.ticks || [0, 1, 2, 3, 4, 5].map(t => o.minVal + ((o.maxVal - o.minVal) / 5) * t);
     const M = {
       top: 20, right: Math.ceil(labelW) + 26, bottom: 32,
       left: narrow ? Math.ceil(Math.max(...ticks.map(v => textWidth(o.axisText(v), 11)))) + 12 : 64
     };
     const plotW = W - M.left - M.right;
     const plotH = H - M.top - M.bottom;
-    const last = years.length - 1;
     const svg = createChartSvg(container, W, H, "Line chart. From " + years[0] + " to " + years[last] + ": " +
-      series.map(s => s.name + " went from " + o.valueText(s.values[0]) + " to " + o.valueText(s.values[last])).join("; ") + ".");
+      series.map(s => s.name + " went from " + seriesText(s, 0, o.valueText) + " to " + seriesText(s, last, o.valueText)).join("; ") + ".");
 
     const xScale = i => M.left + (i / last) * plotW;
     const yScale = v => M.top + plotH - ((v - o.minVal) / (o.maxVal - o.minVal)) * plotH;
@@ -880,13 +909,31 @@
     el("line", { x1: M.left, x2: M.left + plotW, y1: yScale(0), y2: yScale(0), stroke: cssVar("--baseline"), "stroke-width": "1" }, svg);
 
     series.forEach(s => {
-      const d = s.values.map((v, i) => (i === 0 ? "M" : "L") + xScale(i).toFixed(1) + "," + yScale(v).toFixed(1)).join(" ");
-      el("path", { d: d, fill: "none", stroke: s.color, "stroke-width": "2", "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+      // Stretches of points to join up: a new one starts after a gap, and where solid meets dashed.
+      const point = i => xScale(i).toFixed(1) + "," + yScale(s.values[i]).toFixed(1);
+      const minimum = i => !!(s.atLeast && s.atLeast[i]);
+      const runs = [];
+      s.values.forEach((v, i) => {
+        if (v === null) return;
+        const joins = i > 0 && s.values[i - 1] !== null, dashed = joins && (minimum(i) || minimum(i - 1));
+        const run = runs[runs.length - 1];
+        if (joins && (run.points.length === 1 || run.dashed === dashed)) { run.points.push(point(i)); run.dashed = dashed; }
+        else runs.push({ dashed: dashed, points: joins ? [point(i - 1), point(i)] : [point(i)] });
+      });
+      runs.forEach(run => {
+        if (run.points.length === 1) {
+          const [cx, cy] = run.points[0].split(",");
+          el("circle", { cx: cx, cy: cy, r: "2.5", fill: s.color }, svg);
+          return;
+        }
+        const path = el("path", { d: "M" + run.points.join(" L"), fill: "none", stroke: s.color, "stroke-width": "2", "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+        if (run.dashed) path.setAttribute("stroke-dasharray", "5 5");
+      });
     });
 
     const endX = M.left + plotW;
     const items = series.map((s, i) => {
-      const lineY = yScale(s.values[last]);
+      const lineY = yScale(s.values.findLast(v => v !== null));
       return { color: s.color, lines: labels[i], lineY: lineY, y: lineY, h: labels[i].length * lineH + 2 };
     });
     spreadLabels(items, 4, H - 14).forEach(it => {
@@ -914,7 +961,14 @@
     const legendWrap = document.createElement("div");
     legendWrap.className = "legend";
     series.forEach(s => legendWrap.appendChild(legendItemLine(s.color, s.name)));
+    if (series.some(s => s.atLeast && s.values.some((v, i) => v !== null && s.atLeast[i]))) legendWrap.appendChild(legendItemDashed("At least this much (some output isn't published)"));
     container.appendChild(legendWrap);
+  }
+
+  // A series' figure for one year as text, wherever it's shown.
+  function seriesText(s, i, valueText) {
+    if (s.values[i] === null) return s.nullText;
+    return (s.atLeast && s.atLeast[i] ? "at least " : "") + valueText(s.values[i]);
   }
 
   // The crosshair tooltip those charts share: every series that year, largest first, with its share of
@@ -924,7 +978,7 @@
       const yearTotal = series.reduce((a, s) => a + s.values[idx], 0) || 1;
       ttTitle(tt, String(years[idx]));
       series.slice().sort((a, b) => b.values[idx] - a.values[idx]).forEach(s => {
-        ttRow(tt, s.color, s.name, valueText(s.values[idx]) + " (" + fmtRatioPct(s.values[idx] / yearTotal * 100) + ")");
+        ttRow(tt, s.color, s.name, seriesText(s, idx, valueText) + (s.values[idx] === null ? "" : " (" + fmtRatioPct(s.values[idx] / yearTotal * 100) + ")"));
         if (extra) extra(tt, s, idx);
       });
       ttPopulationRow(tt, regionKey, years[idx], metric, true);
@@ -976,18 +1030,151 @@
   // The sector, gas and energy charts' latest-year table. `names(r)` gives a row's name cells.
   function renderShareTable(id, nameHeaders, names, rows, total, valueText, unit, year, note) {
     renderTable(id, nameHeaders.concat(unit + " (" + year + ")", "% of total"),
-      rows.map(r => names(r).concat(valueText(r.value), fmtRatioPct(r.value / total * 100))), note);
+      rows.map(r => names(r).concat(valueText(r.value, r), r.value === null ? "–" : fmtRatioPct(r.value / total * 100))), note);
   }
 
   // Their historical table: each cell a figure and its share of that year's total. `extra` adds
   // columns: [header, cell(yearIndex)].
-  function renderSeriesTable(id, years, series, valueText, unit, regionKey, metric, extra) {
+  function renderSeriesTable(id, years, series, valueText, unit, regionKey, metric, extra, note) {
     const more = (extra || []).concat(metric === "per_capita" ? [["Population", i => fmtPopulation(regionPopulation(regionKey, years[i]))]] : []);
     renderTable(id, ["Year"].concat(series.map(s => s.name + " (" + unit + ", % of total)"), more.map(m => m[0])),
       years.map((y, i) => {
         const total = series.reduce((a, s) => a + s.values[i], 0) || 1;
-        return [y].concat(series.map(s => valueText(s.values[i]) + " (" + fmtRatioPct(s.values[i] / total * 100) + ")"), more.map(m => m[1](i)));
-      }));
+        return [y].concat(series.map(s => seriesText(s, i, valueText) + (s.values[i] === null ? "" : " (" + fmtRatioPct(s.values[i] / total * 100) + ")")), more.map(m => m[1](i)));
+      }), note);
+  }
+
+  // ---------------- % change versions of the breakdown charts ----------------
+  // The sector, gas and energy charts under "% change". The trend chart has its own, as it compares
+  // areas rather than parts of one.
+
+  // There's no sensible percentage from zero or a negative figure (land use & forestry, usually), so
+  // those are "n/a". To a negative one is fine: a fall of more than 100%.
+  function percentChange(before, after) {
+    return before > 0 ? (after / before - 1) * 100 : null;
+  }
+
+  function fmtSigned(v, valueText) {
+    const text = valueText(Math.abs(v));
+    return /[1-9]/.test(text) ? (v > 0 ? "+" : "-") + text : text;
+  }
+
+  // Latest year against the one before: a bar per category either side of zero, still in order of size,
+  // each with the actual change beside it so that a big % of very little doesn't mislead.
+  //   c: { years: [before, after]; rowsFor(regionKey), returning { label, names, color, before, after,
+  //     least, subs } per category, `names` being its table cells, `least` the smallest figure worth a
+  //     percentage, if there is one, and `subs()`, if given, the { label, before, after, least } it's
+  //     made of; nameHeaders, valueText, unit, metric, note, horizons, rowH;
+  //     changeText(v), a rise or fall with its sign and unit }
+  function buildChangeLatest(name, regionKey, c) {
+    const [py, ly] = c.years;
+    const pct = r => (r.before >= (r.least || 0) ? percentChange(r.before, r.after) : null);
+    const pctText = r => { const v = pct(r); return v === null ? "n/a" : fmtPct(v); };
+    const moved = r => c.changeText(r.after - r.before);
+    const rows = c.rowsFor(regionKey);
+    // Nothing there, or too small to matter, in either year: left to the table.
+    const big = r => { const most = Math.max(Math.abs(r.before), Math.abs(r.after)); return most > 0 && most >= (r.least || 0); };
+    const shown = rows.filter(big);
+
+    const bar = r => ({ label: r.label, value: pct(r) || 0, valueText: pctText(r) + " (" + moved(r) + ")" });
+    // Everything the axis has to fit.
+    const spanned = shown.map(bar);
+    if (currentScaleMode === "fixed") {
+      c.horizons.forEach(h => withHorizon(h, () => REGIONS.forEach(r => spanned.push(...c.rowsFor(r.key).filter(big).map(bar)))));
+    }
+    const fontSize = 12.5;
+    drawBars(document.getElementById(name + "-chart"), shown.map(r => ({
+      ...bar(r), color: r.color, barClass: "change-bar",
+      tooltip: (tt) => {
+        const line = x => pctText(x) + " (" + moved(x) + ", from " + c.valueText(x.before) + " to " + c.valueText(x.after) + ")";
+        ttTitle(tt, r.label);
+        ttRow(tt, r.color, "Since " + py, line(r));
+        ((r.subs && r.subs()) || []).forEach((sub, i) => ttSubRow(tt, sub.label, line(sub), i === 0));
+        ttPopulationRow(tt, regionKey, ly, c.metric, true);
+      }
+    })), {
+      fit: spanned, rowH: c.rowH || 34, gap: 6, barH: c.rowH ? 18 : 24, fontSize: fontSize, labelsLeft: true, wholeRow: true,
+      left: Math.ceil(Math.max(...spanned.map(b => textWidth(b.label, fontSize)))) + 12
+    });
+
+    renderTable(name + "-table", c.nameHeaders.concat(c.unit + " (" + py + ")", c.unit + " (" + ly + ")", "Change", "% change since " + py),
+      rows.map(r => r.names.concat(c.valueText(r.before), c.valueText(r.after), moved(r), pctText(r))),
+      populationNote(regionKey, ly, c.metric) + (c.note || "") +
+        (rows.some(r => pct(r) === null) ? "\"n/a\" is where the " + py + " figure is " + (rows.some(r => r.least) ? "zero, negative or too small for a percentage to mean anything." : "zero or negative, so there's no percentage to work out.") : ""));
+  }
+
+  // Every year against the first: a line per category, starting from zero.
+  //   c: { years; seriesFor(regionKey), returning { name, color, amounts } per category; valueText, unit, metric, horizons, floor }
+  function buildChangeHistorical(name, regionKey, c) {
+    const container = document.getElementById(name + "-chart"), first = c.years[0];
+    const lines = key => c.seriesFor(key).map(s => {
+      const comparable = s.amounts[0] > 0;
+      return { ...s, comparable: comparable, values: s.amounts.map(v => percentChange(s.amounts[0], v)), nullText: "n/a" };
+    });
+    const series = lines(regionKey), shown = series.filter(s => s.comparable);
+    const spanned = shown.flatMap(s => s.values);
+    if (currentScaleMode === "fixed") {
+      c.horizons.forEach(h => withHorizon(h, () => REGIONS.forEach(r => spanned.push(...lines(r.key).flatMap(s => s.values)))));
+    }
+    // Round gridlines, always with one at 0%, to judge the lines against.
+    const low = Math.min(0, ...spanned), top = Math.max(0, ...spanned);
+    const span = top - Math.min(low < 0 ? -100 : c.floor, low);
+    const step = [20, 25, 50, 100, 200, 500, 1000, 2000, 5000].find(x => span / x <= 6) || span;
+    // Down to -100%, or below where something has gone from above zero to below it.
+    const floor = low < -100 ? Math.floor(low / step) * step : low < 0 ? -100 : c.floor;
+    const ticks = [floor];
+    while (ticks[ticks.length - 1] < Math.max(top, 0) || ticks.length < 2) {
+      const last = ticks[ticks.length - 1];
+      ticks.push(last < 0 ? Math.min(0, last + step) : last + step);
+    }
+    drawLines(container, c.years, shown, {
+      minVal: floor, maxVal: ticks[ticks.length - 1], ticks: ticks,
+      axisText: v => Math.round(v).toLocaleString("en-GB") + "%", valueText: fmtPct,
+      tooltip: (tt, i) => {
+        ttTitle(tt, String(c.years[i]));
+        shown.slice().sort((a, b) => b.values[i] - a.values[i]).forEach(s => ttRow(tt, s.color, s.name, fmtPct(s.values[i]) + " (" + c.valueText(s.amounts[i]) + " " + c.unit + ")"));
+        ttPopulationRow(tt, regionKey, c.years[i], c.metric, true);
+      }
+    });
+    // Otherwise a missing line reads as a mistake. The dialog says why.
+    const left = series.filter(s => !s.comparable).map(s => s.name);
+    if (left.length) {
+      const item = document.createElement("div");
+      item.className = "legend-item";
+      item.textContent = "Not shown: " + left.join(", ");
+      container.querySelector(".legend").appendChild(item);
+    }
+
+    const people = c.metric === "per_capita";
+    renderTable(name + "-table", ["Year"].concat(series.map(s => s.name + " (% change since " + first + ", " + c.unit + ")"), people ? "Population" : []),
+      c.years.map((y, i) => [y].concat(series.map(s => seriesText(s, i, fmtPct) + " (" + c.valueText(s.amounts[i]) + ")"), people ? fmtPopulation(regionPopulation(regionKey, y)) : [])),
+      left.length ? "\"n/a\" is where the " + first + " figure is zero or negative, so there's no percentage to work out." : "");
+  }
+
+  // The "Axis" row of those charts' dialogs.
+  function changeScaleNote(floor) {
+    if (currentView === "latest") return "In the % change view, the fixed axis fits the biggest rise and fall among all 20 regions, and auto fits only this area's.";
+    return "In the % change view, the axis starts at " + floor + "%" + (floor < 0 ? ", or lower where a figure has gone below zero" : "") + ". The fixed axis fits the biggest rise and fall among all 20 regions, and auto fits only this area's.";
+  }
+
+  function changeTitle(regionKey, what, first, last) {
+    return REGION_LABEL[regionKey] + ": % change in " + what + ", " + first + "–" + last;
+  }
+
+  const BOTH_HORIZONS = ["gwp100", "gwp20"];
+
+  // Per person, a year's change is usually a few kilograms: 0.01 t would lose it.
+  function emissionsChangeText(metric) {
+    return v => metric === "total" ? fmtSigned(v, fmtKt) + " kt" : fmtSigned(v * 1000, fmtInt) + " kg";
+  }
+
+  // What the sector and gas charts share. `parts(regionKey)` lists { label, color, value(year) }.
+  function buildEmissionsChange(name, regionKey, metric, parts) {
+    const years = DATA.meta.years, valueText = v => fmtValue(metric, v);
+    buildChangeHistorical(name, regionKey, {
+      years: years, valueText: valueText, unit: unitLabel(metric), metric: metric, horizons: BOTH_HORIZONS, floor: -100,
+      seriesFor: key => parts(key).map(p => ({ name: p.label, color: p.color, amounts: years.map(p.value) }))
+    });
   }
 
   // Ties a chart's table, and the button that shows it, to the chart's title, so that neither is just
@@ -1060,8 +1247,8 @@
     return metric === "total" ? raw : raw / yd.population_thousands;
   }
 
-  // The site only bakes in sub-sector detail for the latest year (DATA.subsector_detail_latest_year;
-  // DESNZ publishes it for every year, but data/process.py exports just the latest),
+  // The site only bakes in sub-sector detail for the latest year and the one before it
+  // (DATA.subsector_detail_latest_year and _previous_year; DESNZ publishes it for every year),
   // grouped by parent sector (in SECTOR_ORDER) and sorted by magnitude within each sector.
   // Groups sub-sector rows under their parent sector, with sectors ordered by their own total
   // (descending) — the same order the non-detail view sorts by — so toggling "sub-sector
@@ -1070,9 +1257,9 @@
   // full sub-sector detail view and the latest-view tooltip's "breakdown" rows are built from.
   // The same goes for a fuel, whose sub-sectors come from several sectors.
   function sectorSubrowsFor(regionKey, ly, category, metric) {
-    const detailRoot = currentHorizon === "gwp20" ? DATA.subsector_detail_latest_year.gwp20 : DATA.subsector_detail_latest_year;
+    const detail = [DATA.subsector_detail_latest_year, DATA.subsector_detail_previous_year].find(d => d.year === ly);
     const population = DATA.regions[regionKey].years[ly].population_thousands;
-    return Object.entries(detailRoot[regionKey]).flatMap(([sector, subs]) => Object.keys(subs)
+    return Object.entries((currentHorizon === "gwp20" ? detail.gwp20 : detail)[regionKey]).flatMap(([sector, subs]) => Object.keys(subs)
       .filter(name => category === sector || category === DATA.meta.fuel_of_subsector[name])
       .map(name => ({
         name: name,
@@ -1124,6 +1311,30 @@
 
   function energyGeneration(regionKey, year) {
     return ENERGY_DATA.regions[regionKey].generation[year];
+  }
+
+  // DESNZ hides ("suppresses") some plants' output, from its own totals too, so an area with any has
+  // generated more than its figures say. It does publish those plants' capacity, which says whether
+  // that matters: this is whether they could have made at least 2% of what's published, running flat
+  // out all year. 2% leaves out things like one farm's wind turbine.
+  function hidesOutput(regionKey, year, tech) {
+    const gen = energyGeneration(regionKey, year);
+    return hiddenMw(regionKey, year, tech) * 8760 >= gen.total_mwh * 0.02;
+  }
+
+  function hiddenMw(regionKey, year, tech) {
+    return Object.values((energyGeneration(regionKey, year).hidden_capacity_mw || {})[tech] || {}).reduce((a, mw) => a + mw, 0);
+  }
+
+  function hiddenTechnologies(regionKey, year) {
+    return ENERGY_TECH_ORDER.filter(t => hiddenMw(regionKey, year, t) > 0 && hidesOutput(regionKey, year, t));
+  }
+
+  // A technology's published output, or null if what there is of it is hidden.
+  function publishedGeneration(regionKey, year, tech, metric) {
+    const gen = energyGeneration(regionKey, year), raw = gen.by_technology_mwh[tech];
+    if (hiddenTechnologies(regionKey, year).includes(tech) && isNegligible(raw, gen.total_mwh)) return null;
+    return generationMetricValue(regionKey, year, raw, metric);
   }
 
   function energyConsumption(regionKey, year) {
@@ -1279,89 +1490,34 @@
     return consumptionTierMaxMetaCache[consumptionTierMaxKey(regionKey, metric, detail, axis, onlyYear)];
   }
 
-  // Sector chart's bars diverge from a centre zero line (LULUCF usually runs negative), so its
-  // fixed-scale maximum is the largest *magnitude* seen either side of zero, not a plain max — the
-  // same idea as generationTierMax/consumptionTierMax above (including the onlyYear parameter for
-  // the same latest-view-vs-historical-view reason). Also scans *both* GWP horizons rather than
-  // just the active one: unlike region tier (a population artifact per-person washes out — see
-  // tierScopeKey), a horizon switch is a real change to the underlying numbers, but sharing one
-  // range across both means flipping the 100/20-year toggle for a single region doesn't rescale
-  // the axis, making that comparison legible too — auto scale is still there for whichever horizon
-  // ends up looking compressed. The site only bakes in sub-sector detail for the latest year
-  // (DATA.subsector_detail_latest_year has no history) regardless of onlyYear, since there's
-  // nothing else to scan.
-  const sectorTierMaxCache = {};
-  const sectorTierMaxMetaCache = {};
-  function sectorTierMaxKey(regionKey, metric, detail, onlyYear) {
-    return [tierScopeKey(regionKey, metric), currentSectorView, metric, detail, onlyYear || "all"].join("|");
-  }
-  function sectorTierMax(regionKey, metric, detail, onlyYear) {
-    const cacheKey = sectorTierMaxKey(regionKey, metric, detail, onlyYear);
-    if (sectorTierMaxCache[cacheKey] !== undefined) return sectorTierMaxCache[cacheKey];
-    const regions = tierScopeRegions(regionKey, metric);
-    const t = newExtentTracker();
-    for (const horizon of ["gwp100", "gwp20"]) {
-      withHorizon(horizon, () => {
-        if (detail) {
-          const ly = latestYear();
-          for (const r of regions) {
-            for (const sector of sectorCategories()) {
-              for (const row of sectorSubrowsFor(r, ly, sector, metric)) {
-                const abs = Math.abs(row.value);
-                trackMax(t, abs, { region: r, year: ly, category: row.name, value: row.value, horizon: horizon });
-              }
-            }
-          }
-        } else {
-          const years = onlyYear ? [onlyYear] : DATA.meta.years;
-          for (const r of regions) {
-            for (const year of years) {
-              for (const sector of sectorCategories()) {
-                const raw = sectorMetricValue(r, year, sector, metric);
-                trackMax(t, Math.abs(raw), { region: r, year: year, category: sector, value: raw, horizon: horizon });
-              }
-            }
-          }
-        }
-      });
-    }
-    sectorTierMaxMetaCache[cacheKey] = t.maxSetter;
-    return (sectorTierMaxCache[cacheKey] = t.max || 1);
-  }
-  // Which (region, year, sector[, horizon]) currently sets sectorTierMax's symmetric magnitude —
-  // see describeSetter/the sector chart's dynamicIntro.
-  function sectorTierMaxSetter(regionKey, metric, detail, onlyYear) {
-    sectorTierMax(regionKey, metric, detail, onlyYear);
-    return sectorTierMaxMetaCache[sectorTierMaxKey(regionKey, metric, detail, onlyYear)];
-  }
-
-  // The historical (line) chart's fixed-scale axis needs the tier's actual positive and negative
-  // extents separately, not a symmetric ±sectorTierMax — a line chart's vertical position isn't a
-  // left/right length comparison the way the diverging bar chart's is, so there's no need to waste
-  // axis space forcing the negative side to match whatever the largest *positive* sector happens
-  // to be somewhere in the tier (this was a real bug: LULUCF's actual negative range is far
-  // smaller than some other sector's positive peak, so the symmetric version left a large blank
-  // band below zero on every region's chart). Only used by the historical view, so always scans
-  // every year — no onlyYear parameter needed here.
+  // The sector chart can run either side of zero (LULUCF is usually negative), so its fixed scale needs
+  // the highest and the lowest figure — otherwise the same idea as generationTierMax/consumptionTierMax
+  // above, including onlyYear. It covers *both* GWP horizons: unlike region tier (a population artifact
+  // that per-person figures wash out — see tierScopeKey), a horizon switch is a real change to the
+  // numbers, and one range across both means it doesn't rescale the axis. The site only bakes in
+  // sub-sector detail for the latest two years, and the detail is only shown in the latest-year view,
+  // so that always scans the latest year. Grouped and detailed bars are separate ranges.
   const sectorTierRangeCache = {};
   const sectorTierRangeMetaCache = {};
-  function sectorTierRangeKey(regionKey, metric) {
-    return [tierScopeKey(regionKey, metric), currentSectorView, metric].join("|");
+  function sectorTierRangeKey(regionKey, metric, detail, onlyYear) {
+    return [tierScopeKey(regionKey, metric), currentSectorView, metric, detail, onlyYear || "all"].join("|");
   }
-  function sectorTierRange(regionKey, metric) {
-    const cacheKey = sectorTierRangeKey(regionKey, metric);
+  function sectorTierRange(regionKey, metric, detail, onlyYear) {
+    const cacheKey = sectorTierRangeKey(regionKey, metric, detail, onlyYear);
     if (sectorTierRangeCache[cacheKey] !== undefined) return sectorTierRangeCache[cacheKey];
-    const regions = tierScopeRegions(regionKey, metric);
+    const years = detail ? [latestYear()] : onlyYear ? [onlyYear] : DATA.meta.years;
     const t = newExtentTracker();
     for (const horizon of ["gwp100", "gwp20"]) {
       withHorizon(horizon, () => {
-        for (const r of regions) {
-          for (const year of DATA.meta.years) {
+        for (const r of tierScopeRegions(regionKey, metric)) {
+          for (const year of years) {
             for (const sector of sectorCategories()) {
-              const v = sectorMetricValue(r, year, sector, metric);
-              const setter = { region: r, year: year, category: sector, value: v, horizon: horizon };
-              trackMax(t, v, setter);
-              trackMin(t, v, setter);
+              const rows = detail ? sectorSubrowsFor(r, year, sector, metric) : [{ name: sector, value: sectorMetricValue(r, year, sector, metric) }];
+              for (const row of rows) {
+                const setter = { region: r, year: year, category: row.name, value: row.value, horizon: horizon };
+                trackMax(t, row.value, setter);
+                trackMin(t, row.value, setter);
+              }
             }
           }
         }
@@ -1372,13 +1528,13 @@
   }
   // Which (region, year, sector, horizon) currently sets sectorTierRange's ceiling/floor — see
   // describeSetter/the sector chart's dynamicIntro.
-  function sectorTierRangeSetter(regionKey, metric) {
-    sectorTierRange(regionKey, metric);
-    return sectorTierRangeMetaCache[sectorTierRangeKey(regionKey, metric)];
+  function sectorTierRangeSetter(regionKey, metric, detail, onlyYear) {
+    sectorTierRange(regionKey, metric, detail, onlyYear);
+    return sectorTierRangeMetaCache[sectorTierRangeKey(regionKey, metric, detail, onlyYear)];
   }
 
   // Gases are never negative, so this is a plain max (no divergence to account for) — otherwise
-  // the same idea as sectorTierMax above, including scanning both horizons and the onlyYear
+  // the same idea as sectorTierRange above, including scanning both horizons and the onlyYear
   // dependence.
   const gasTierMaxCache = {};
   const gasTierMaxMetaCache = {};
@@ -1683,7 +1839,7 @@
     const years = DATA.meta.years;
     const ly = latestYear();
 
-    const pctChange = pctChangePref;
+    const pctChange = showChange;
     const metricLabel = pctChange
       ? "% change in " + (metric === "total" ? "total emissions" : "emissions per person")
       : (metric === "total" ? "Total emissions" : "Emissions per person");
@@ -1693,9 +1849,8 @@
 
     showOption("compare-constituents-toggle", compareMode === "constituents", constituentsAvailable());
     document.getElementById("compare-constituents-toggle-text").textContent = "Compare " + constituentsName();
-    document.getElementById("pct-change-toggle").checked = pctChangePref;
-    document.getElementById("pct-change-toggle-text").textContent = "% change since " + pctChangeBaseYear();
     showOption("footprint-toggle", footprintPref, footprintAvailable());
+    document.getElementById("trend-options-row").classList.toggle("is-hidden", !constituentsAvailable() && !footprintAvailable());
     updateTrendFallNote(currentRegion);
 
     const trendValueFmt = v => fmtValue(metric, v) + " " + unitLabel(metric);
@@ -1738,7 +1893,7 @@
     // so every line starts at 0 and net zero is -100. `actual` always keeps the emissions
     // themselves, for the tooltip. The footprint works the same way, from its own first-year
     // figure: `footprint` is what's plotted, `footprintActual` the emissions.
-    const pctChange = pctChangePref;
+    const pctChange = showChange;
     const floorVal = pctChange ? -100 : 0;
     const pctFromFirst = arr => arr.map(v => (v === null ? null : (v / arr[0] - 1) * 100));
     const series = contextRegions().map(r => {
@@ -2149,7 +2304,6 @@
   // The trend chart as a bar per row, for sets of regions too long for the upright bars, or a chart too
   // narrow for them. `minVal` is 0 or negative and `maxVal` 0 or positive.
   function buildTrendRows(container, rows, minVal, maxVal, ly, metric) {
-    const valueW = 66;
     drawBars(container, rows.map(r => ({
       label: r.label, value: r.value, valueText: r.valueText, color: r.color, bold: r.key === currentRegion,
       barClass: "trend-row-bar" + (r.key === currentRegion ? " is-selected" : "") + (r.isReference ? " uk-reference" : ""),
@@ -2159,8 +2313,8 @@
         if (!r.isReference) ttPopulationRow(tt, r.key, ly, metric, true);
       }
     })), {
-      lo: minVal, hi: maxVal, rowH: 28, gap: 0, barH: 19, fontSize: 13, labelsLeft: true, wholeRow: true,
-      left: 190 + (minVal < 0 ? valueW : 0), right: maxVal > 0 ? valueW : 6
+      lo: minVal, hi: maxVal, fit: showChange && [minVal, maxVal].map(v => ({ value: v, valueText: fmtPct(v) })), rowH: 28, gap: 0, barH: 19, fontSize: 13, labelsLeft: true, wholeRow: true,
+      left: 190, right: 66
     });
   }
 
@@ -2204,7 +2358,7 @@
 
   // `valueAtYear(s, year)` gives a region's place on its straight line to net zero in a later year.
   function buildTrendTableHistorical(years, series, metric, valueAtYear) {
-    const pctChange = pctChangePref, perPerson = metric === "per_capita";
+    const pctChange = showChange, perPerson = metric === "per_capita";
     const unit = unitLabel(metric);
     const heading = pctChange ? "% change since " + years[0] + ", " + unit : unit;
     const fpSeries = series.filter(s => s.footprint);
@@ -2256,31 +2410,32 @@
     const metric = currentMetric;
     const view = currentView;
 
-    // The site only has sub-sector detail for the latest year.
+    // The site only has sub-sector detail for the latest two years.
     const detailAvailable = view === "latest";
     if (!detailAvailable) currentDetail = false;
     showOption("sector-detail-toggle", currentDetail, detailAvailable);
     document.querySelectorAll("[data-sector-view]").forEach(b => setSelected(b, b.dataset.sectorView === currentSectorView));
 
     const metricLabel = (metric === "total" ? "emissions by " : "emissions per person by ") + currentSectorView;
-    document.getElementById("sector-chart-title").textContent =
-      REGION_LABEL[regionKey] + " " + metricLabel + ", " + (view === "historical" ? (DATA.meta.years[0] + "–" + ly) : ly) + horizonTitleSuffix();
+    document.getElementById("sector-chart-title").textContent = showChange
+      ? changeTitle(regionKey, metricLabel, pctChangeBaseYear(), ly) + horizonTitleSuffix()
+      : REGION_LABEL[regionKey] + " " + metricLabel + ", " + (view === "historical" ? (DATA.meta.years[0] + "–" + ly) : ly) + horizonTitleSuffix();
 
     const valueFmt = v => fmtValue(metric, v) + " " + unitLabel(metric);
-    if (view === "historical") {
-      const range = sectorTierRangeSetter(regionKey, metric);
-      const topDesc = range && describeSetter(range.maxSetter, valueFmt);
-      const bottomDesc = range && describeSetter(range.minSetter, valueFmt);
-      sectorScaleNoteText = topDesc
-        ? "Currently reaches up to " + topDesc +
-          (bottomDesc ? ", and down to " + bottomDesc + "." : ".")
-        : "";
-    } else {
-      const setter = sectorTierMaxSetter(regionKey, metric, currentDetail, ly);
-      sectorScaleNoteText = setter
-        ? "Currently set by " + describeSetter(setter, valueFmt) + "."
-        : "";
+    if (showChange) {
+      sectorScaleNoteText = changeScaleNote(-100);
+      if (view === "historical") {
+        buildEmissionsChange("sector", regionKey, metric, key => sectorCategories().map(s => (
+          { label: sectorLabel(s), color: categoryColor(s), value: y => sectorMetricValue(key, y, s, metric) })));
+      } else {
+        buildSectorChangeLatest(regionKey, ly, metric, currentDetail);
+      }
+      labelTable("sector");
+      return;
     }
+    const range = view === "historical" ? sectorTierRangeSetter(regionKey, metric, false) : sectorTierRangeSetter(regionKey, metric, currentDetail, ly);
+    const topDesc = describeSetter(range.maxSetter, valueFmt), bottomDesc = describeSetter(range.minSetter, valueFmt);
+    sectorScaleNoteText = topDesc ? "Currently reaches up to " + topDesc + (bottomDesc ? ", and down to " + bottomDesc : "") + "." : "";
 
     if (view === "historical") {
       buildSectorChartHistorical(container, regionKey, metric);
@@ -2288,6 +2443,42 @@
       buildSectorChartLatest(container, regionKey, ly, metric, currentDetail);
     }
     labelTable("sector");
+  }
+
+  function buildSectorChangeLatest(regionKey, ly, metric, detail) {
+    const py = pctChangeBaseYear(), byFuel = currentSectorView === "fuel";
+    // Matched on the full name: a short label isn't always unique within a fuel.
+    // Many are tiny, and a percentage from one could be enormous, so only those over 0.1% of the
+    // area's total get one.
+    const subsFor = (key, category) => {
+      const least = regionMetricValue(key, py, metric) * 0.001;
+      const was = Object.fromEntries(sectorSubrowsFor(key, py, category, metric).map(x => [x.name, x.value]));
+      return sectorSubrowsFor(key, ly, category, metric).map(x => ({ ...x, before: was[x.name] || 0, after: x.value, least: least }));
+    };
+    buildChangeLatest("sector", regionKey, {
+      years: [py, ly], valueText: v => fmtValue(metric, v), unit: unitLabel(metric), changeText: emissionsChangeText(metric), metric: metric, horizons: BOTH_HORIZONS,
+      nameHeaders: [byFuel ? "Fuel" : "Sector"].concat(detail ? "Sub-sector" : []), rowH: detail ? 26 : null,
+      note: detail ? "" : "Tick \"Show sub-sector detail\" to see what each " + currentSectorView + " is made up of. ",
+      rowsFor: key => {
+        const categories = sectorCategories().map(s => ({
+          label: sectorLabel(s), names: [sectorLabel(s)], color: categoryColor(s), category: s,
+          before: sectorMetricValue(key, py, s, metric), after: sectorMetricValue(key, ly, s, metric), subs: () => subsFor(key, s)
+        })).sort((a, b) => b.after - a.after);
+        if (!detail) return categories;
+        return categories.flatMap(c => c.subs().map(x => ({
+          ...x, label: subsectorRowLabel(x, byFuel), names: subsectorNames(x), color: c.color, subs: null
+        })));
+      }
+    });
+  }
+
+  // A sub-sector's label beside its bar, and its name cells in the table.
+  function subsectorRowLabel(r, byFuel) {
+    return r.name === "Large Industrial Installations" && byFuel ? r.category : sectorLabel(r.category) + " — " + r.label;
+  }
+
+  function subsectorNames(r) {
+    return [sectorLabel(r.category), r.name.replace(/^LULUCF /, "").replace("Other LULUCF", "Other land use")];
   }
 
   function buildSectorChartLatest(container, regionKey, ly, metric, detail) {
@@ -2302,7 +2493,7 @@
     // Most areas have no large industrial sites: left to the table, as for generation.
     const shown = byFuel ? rows.filter(r => !isNegligible(Math.abs(r.value), regionTotal)) : rows;
     const barRows = shown.map(r => {
-      const label = r.name === "Large Industrial Installations" && byFuel ? r.category : detail ? sectorLabel(r.category) + " — " + r.label : sectorLabel(r.name);
+      const label = detail ? subsectorRowLabel(r, byFuel) : sectorLabel(r.name);
       const color = categoryColor(detail ? r.category : r.name);
       return {
         label: label, value: r.value, color: color, barClass: "sector-bar",
@@ -2321,15 +2512,11 @@
         }
       };
     });
-    const values = rows.map(r => r.value);
-    const fixed = currentScaleMode === "fixed";
-    const maxAbs = fixed ? sectorTierMax(regionKey, metric, detail, ly) : Math.max(...values.map(Math.abs)) || 1;
-    // Zero sits in the middle, unless the chart is too narrow to leave half of it nearly empty.
-    const fit = !fixed && chartWidth(container) < NARROW_CHART;
+    const range = currentScaleMode === "fixed" && sectorTierRange(regionKey, metric, detail, ly);
     drawBars(container, barRows, {
-      lo: fit ? Math.min(0, ...values) : -maxAbs, hi: fit ? Math.max(0, ...values) : maxAbs,
+      fit: range ? [range.min, range.max].map(v => ({ value: v, valueText: fmtAxisValue(metric, v) })) : barRows,
       rowH: detail ? 26 : 34, gap: detail ? 3 : 6, barH: detail ? 18 : 24, fontSize: detail ? 11 : 12.5,
-      left: detail ? 235 : byFuel ? 165 : 130, right: 70
+      left: detail ? 235 : byFuel ? 165 : 130
     });
 
     buildSectorTableLatest(regionKey, ly, rows, metric, detail);
@@ -2346,7 +2533,7 @@
     const shown = series.filter(s => currentSectorView === "sector" ||
       s.values.some((v, i) => !isNegligible(Math.abs(v), regionMetricValue(regionKey, years[i], metric))));
     const allValues = series.flatMap(s => s.values);
-    const fixedRange = currentScaleMode === "fixed" ? sectorTierRange(regionKey, metric) : null;
+    const fixedRange = currentScaleMode === "fixed" ? sectorTierRange(regionKey, metric, false) : null;
     const valueText = v => fmtValue(metric, v) + " " + unitShort(metric);
     drawLines(container, years, shown, {
       minVal: (fixedRange ? fixedRange.min : Math.min(...allValues, 0)) * 1.08,
@@ -2359,7 +2546,7 @@
   }
 
   function buildSectorTableLatest(regionKey, ly, rows, metric, detail) {
-    renderShareTable("sector-table", (currentSectorView === "fuel" ? ["Fuel"] : ["Sector"]).concat(detail ? "Sub-sector" : []), r => (detail ? [sectorLabel(r.category), r.name.replace(/^LULUCF /, "").replace("Other LULUCF", "Other land use")] : [sectorLabel(r.name)]),
+    renderShareTable("sector-table", (currentSectorView === "fuel" ? ["Fuel"] : ["Sector"]).concat(detail ? "Sub-sector" : []), r => (detail ? subsectorNames(r) : [sectorLabel(r.name)]),
       rows, regionMetricValue(regionKey, ly, metric), v => fmtValue(metric, v), unitLabel(metric), ly,
       populationNote(regionKey, ly, metric) + (detail ? "" : "Tick \"Show sub-sector detail\" to see what each " + currentSectorView + " is made up of."));
   }
@@ -2382,8 +2569,26 @@
     const view = currentView;
 
     const metricLabel = metric === "total" ? "emissions by greenhouse gas" : "emissions per person by greenhouse gas";
-    document.getElementById("gas-chart-title").textContent =
-      REGION_LABEL[regionKey] + " " + metricLabel + ", " + (view === "historical" ? (DATA.meta.years[0] + "–" + ly) : ly) + horizonTitleSuffix();
+    document.getElementById("gas-chart-title").textContent = showChange
+      ? changeTitle(regionKey, metricLabel, pctChangeBaseYear(), ly) + horizonTitleSuffix()
+      : REGION_LABEL[regionKey] + " " + metricLabel + ", " + (view === "historical" ? (DATA.meta.years[0] + "–" + ly) : ly) + horizonTitleSuffix();
+
+    if (showChange) {
+      const py = pctChangeBaseYear();
+      gasScaleNoteText = changeScaleNote(-100);
+      if (view === "historical") {
+        buildEmissionsChange("gas", regionKey, metric, key => GAS_ORDER.map(g => (
+          { label: GAS_LABEL[g], color: categoryColor(g), value: y => gasMetricValue(key, y, g, metric) })));
+      } else {
+        buildChangeLatest("gas", regionKey, {
+          years: [py, ly], valueText: v => fmtValue(metric, v), unit: unitLabel(metric), changeText: emissionsChangeText(metric), metric: metric, horizons: BOTH_HORIZONS, nameHeaders: ["Gas"],
+          rowsFor: key => GAS_ORDER.map(g => ({ label: GAS_LABEL[g], names: [GAS_LABEL[g]], color: categoryColor(g),
+            before: gasMetricValue(key, py, g, metric), after: gasMetricValue(key, ly, g, metric) }))
+        });
+      }
+      labelTable("gas");
+      return;
+    }
 
     const valueFmt = v => fmtValue(metric, v) + " " + unitLabel(metric);
     const setter = view === "historical" ? gasTierMaxSetter(regionKey, metric) : gasTierMaxSetter(regionKey, metric, ly);
@@ -2457,8 +2662,28 @@
     const total = generationMetricValue(regionKey, gy, gen.total_mwh, metric);
     const share = energyGenerationShareOfDemand(regionKey, gy);
     const label = metric === "total" ? "Total renewable generation, " : "Renewable generation per person, ";
-    generationNoteText = label + gy + ": " + fmtGenerationMetric(metric, unit, total) + " " + generationUnitLabel(metric, unit) +
-      (share === null ? "." : " — equivalent to " + fmtRatioPct(share) + " of estimated local electricity demand (generation and demand aren't directly connected via the shared national grid).");
+    const atLeast = hiddenTechnologies(regionKey, gy).length ? "at least " : "";
+    generationNoteText = label + gy + ": " + atLeast + fmtGenerationMetric(metric, unit, total) + " " + generationUnitLabel(metric, unit) +
+      (share === null ? "." : " — equivalent to " + atLeast + fmtRatioPct(share) + " of estimated local electricity demand (generation and demand aren't directly connected via the shared national grid).") +
+      (atLeast ? " Some plants' output isn't published." : "");
+    generationHiddenText = hiddenGenerationText(regionKey, gy, metric, unit);
+  }
+
+  // The generation dialog's "Hidden figures" row: which plants are missing here, and what the same
+  // technologies generated in 2015, the only year DESNZ hid nothing in these areas (checked by a test).
+  function hiddenGenerationText(regionKey, gy, metric, unit) {
+    const names = { "Municipal Solid Waste": "energy from waste", "Onshore Wind": "onshore wind", "Hydro": "hydro" };
+    const hidden = Object.entries(energyGeneration(regionKey, gy).hidden_capacity_mw || {});
+    const plants = hidden.flatMap(([, columns]) => Object.entries(columns)).sort((a, b) => b[1] - a[1])
+      .map(([name, mw]) => (names[name] || name.toLowerCase()) + " (" + (mw < 0.05 ? "under 0.1" : mw.toLocaleString("en-GB", { maximumFractionDigits: 1 })) + " MW)");
+    const text = "DESNZ hides a technology's output where publishing it would reveal an individual plant's, and leaves it out of its published totals too. It hides much more from 2019 than before, so a fall that year may only be a figure disappearing. The three energy-from-waste plants, in Portsmouth, New Forest and Basingstoke and Deane, are hidden in every year but 2015. Solar is never hidden. DESNZ does publish the hidden plants' capacity. ";
+    if (!plants.length) return text + "Nothing is hidden for " + REGION_LABEL[regionKey] + " in " + gy + ".";
+    const major = hiddenTechnologies(regionKey, gy);
+    const in2015 = major.filter(t => energyGeneration(regionKey, 2015).by_technology_mwh[t] > 0).map(t =>
+      t + " generated " + fmtGenerationMetric(metric, unit, generationMetricValue(regionKey, 2015, energyGeneration(regionKey, 2015).by_technology_mwh[t], metric)) + " " + generationUnitLabel(metric, unit));
+    return text + "For " + REGION_LABEL[regionKey] + " in " + gy + ", that's " + plants.join(", ") + "." +
+      (in2015.length ? " In 2015, when nothing was hidden, " + in2015.join(" and ") + " here." : "") +
+      (major.length ? "" : " That's too little to change the picture, so this area's figures aren't marked \"at least\".");
   }
 
   function yearSpan(years) {
@@ -2490,10 +2715,29 @@
     const metricLabel = metric === "total"
       ? "renewable electricity generation by technology"
       : "renewable electricity generation per person by technology";
-    document.getElementById("generation-chart-title").textContent =
-      REGION_LABEL[regionKey] + " " + metricLabel + ", " +
+    const base = view === "historical" ? years[0] : years[years.length - 2];
+    document.getElementById("generation-chart-title").textContent = showChange
+      ? changeTitle(regionKey, "solar electricity generation" + (metric === "total" ? "" : " per person"), base, gy)
+      : REGION_LABEL[regionKey] + " " + metricLabel + ", " +
       (view === "historical" ? (years[0] + "–" + gy) : gy);
     updateGenerationNote(regionKey, gy, metric, unit);
+
+    // Solar only. DESNZ hides other plants' output in some years and not others (see hidesOutput()), so
+    // any change in them, or in the total, could just be a figure appearing or disappearing.
+    if (showChange) {
+      const solar = (key, y) => generationMetricValue(key, y, energyGeneration(key, y).by_technology_mwh.Solar, metric);
+      const common = { valueText: v => fmtGenerationMetric(metric, unit, v), unit: generationUnitLabel(metric, unit), metric: metric, horizons: [currentHorizon] };
+      generationScaleNoteText = changeScaleNote(0);
+      if (view === "historical") {
+        buildChangeHistorical("generation", regionKey, { ...common, years: years, floor: 0,
+          seriesFor: key => [{ name: "Solar", color: categoryColor("Solar"), amounts: years.map(y => solar(key, y)) }] });
+      } else {
+        buildChangeLatest("generation", regionKey, { ...common, years: [base, gy], changeText: v => fmtSigned(v, common.valueText) + " " + common.unit.replace("/person", ""), nameHeaders: ["Technology"],
+          rowsFor: key => [{ label: "Solar", names: ["Solar"], color: categoryColor("Solar"), before: solar(key, base), after: solar(key, gy) }] });
+      }
+      labelTable("generation");
+      return;
+    }
 
     const genValueFmt = v => fmtGenerationMetric(metric, unit, v) + " " + generationUnitLabel(metric, unit);
     const genSetter = view === "historical" ? generationTierMaxSetter(regionKey, metric) : generationTierMaxSetter(regionKey, metric, gy);
@@ -2518,21 +2762,26 @@
   function buildGenerationChartLatest(container, regionKey, gy, metric, unit) {
     const gen = energyGeneration(regionKey, gy);
     const total = generationMetricValue(regionKey, gy, gen.total_mwh, metric);
-    const rows = ENERGY_TECH_ORDER.map(t => ({ name: t, value: generationMetricValue(regionKey, gy, gen.by_technology_mwh[t], metric) }))
-      .sort((a, b) => b.value - a.value);
-    const shown = rows.filter(r => !isNegligible(r.value, total));
+    const hidden = hiddenTechnologies(regionKey, gy);
+    const rows = ENERGY_TECH_ORDER.map(t => ({ name: t, value: publishedGeneration(regionKey, gy, t, metric), atLeast: hidden.includes(t) }))
+      .sort((a, b) => b.value - a.value || b.atLeast - a.atLeast);
+    const shown = rows.filter(r => r.atLeast || !isNegligible(r.value, total));
     const formatGenerationLabel = v => fmtGenerationMetric(metric, unit, v) + " " + generationUnitLabel(metric, unit);
+    const text = r => r.value === null ? "not published" : (r.atLeast ? "at least " : "") + formatGenerationLabel(r.value);
     const tierMax = generationTierMax(regionKey, metric, gy);
+    const margin = latestBarRightMargin(rows, formatGenerationLabel, tierMax);
     drawBars(container, (shown.length ? shown : rows).map(r => ({
-      label: r.name, value: r.value, valueText: formatGenerationLabel(r.value), color: categoryColor(r.name),
+      label: r.name, value: r.value || 0, valueText: text(r), color: categoryColor(r.name),
       tooltip: (tt) => {
         ttTitle(tt, r.name);
-        ttRow(tt, categoryColor(r.name), gy + "", formatGenerationLabel(r.value) + " (" + fmtRatioPct(r.value / total * 100) + " of total)");
+        ttRow(tt, categoryColor(r.name), gy + "", text(r) + (r.value === null ? "" : " (" + fmtRatioPct(r.value / total * 100) + (hidden.length ? " of what's published)" : " of total)")));
         ttPopulationRow(tt, regionKey, gy, metric, true);
       }
     })), {
       lo: 0, hi: currentScaleMode === "fixed" ? tierMax : (Math.max(...rows.map(r => r.value)) || 1),
-      rowH: 40, gap: 14, barH: 26, fontSize: 12.5, left: 150, right: latestBarRightMargin(rows, formatGenerationLabel, tierMax)
+      rowH: 40, gap: 14, barH: 26, fontSize: 12.5, left: 150, wholeRow: true,
+      // Fixed scale needs the same margin for every area, so always leaves room for "at least".
+      right: margin + (currentScaleMode === "fixed" || rows.some(r => r.atLeast) ? 60 : 0)
     });
 
     buildGenerationTableLatest(regionKey, gy, rows, total, metric, unit);
@@ -2542,7 +2791,9 @@
     const series = ENERGY_TECH_ORDER.map(t => ({
       name: t,
       color: categoryColor(t),
-      values: years.map(y => generationMetricValue(regionKey, y, energyGeneration(regionKey, y).by_technology_mwh[t], metric))
+      values: years.map(y => publishedGeneration(regionKey, y, t, metric)),
+      atLeast: years.map(y => hiddenTechnologies(regionKey, y).includes(t)),
+      nullText: "not published"
     }));
 
     const valueText = v => fmtGenerationMetric(metric, unit, v) + " " + generationUnitLabel(metric, unit);
@@ -2557,13 +2808,17 @@
     buildGenerationTableHistorical(regionKey, years, series, metric, unit);
   }
 
+  const HIDDEN_NOTE = "\"At least\" and \"not published\" are where DESNZ hides some plants' output, so percentages are of what's published. ";
+
   function buildGenerationTableLatest(regionKey, gy, rows, total, metric, unit) {
-    renderShareTable("generation-table", ["Technology"], r => [r.name], rows, total, v => fmtGenerationMetric(metric, unit, v),
-      generationUnitLabel(metric, unit), gy, populationNote(regionKey, gy, metric));
+    renderShareTable("generation-table", ["Technology"], r => [r.name], rows, total,
+      (v, r) => v === null ? "not published" : (r.atLeast ? "at least " : "") + fmtGenerationMetric(metric, unit, v),
+      generationUnitLabel(metric, unit), gy, populationNote(regionKey, gy, metric) + (rows.some(r => r.atLeast) ? HIDDEN_NOTE : ""));
   }
 
   function buildGenerationTableHistorical(regionKey, years, series, metric, unit) {
-    renderSeriesTable("generation-table", years, series, v => fmtGenerationMetric(metric, unit, v), generationUnitLabel(metric, unit), regionKey, metric);
+    renderSeriesTable("generation-table", years, series, v => fmtGenerationMetric(metric, unit, v), generationUnitLabel(metric, unit), regionKey, metric, [],
+      series.some(s => s.atLeast.includes(true)) ? HIDDEN_NOTE : "");
   }
 
   // ---------------- consumption chart (latest bars / historical lines) ----------------
@@ -2593,9 +2848,32 @@
     const metricLabel = metric === "total"
       ? "energy consumption by " + (axis === "sector" ? "sector" : (detail ? "fuel type" : "source"))
       : "energy consumption per person by " + (axis === "sector" ? "sector" : (detail ? "fuel type" : "source"));
-    document.getElementById("consumption-chart-title").textContent =
-      REGION_LABEL[regionKey] + " " + metricLabel + ", " +
-      (view === "historical" ? (years[0] + "–" + cy) : cy);
+    const base = view === "historical" ? years[0] : years[years.length - 2];
+    document.getElementById("consumption-chart-title").textContent = showChange
+      ? changeTitle(regionKey, metricLabel, base, cy)
+      : REGION_LABEL[regionKey] + " " + metricLabel + ", " +
+        (view === "historical" ? (years[0] + "–" + cy) : cy);
+
+    if (showChange) {
+      const cats = consumptionCategories(detail, axis), value = (key, y, c) => consumptionValue(key, y, c.key, detail, metric, axis);
+      const common = { valueText: v => fmtConsumptionMetric(metric, unit, v), unit: consumptionUnitLabel(metric, unit), metric: metric, horizons: [currentHorizon] };
+      consumptionScaleNoteText = changeScaleNote(-100);
+      if (view === "historical") {
+        buildChangeHistorical("consumption", regionKey, { ...common, years: years, floor: -100,
+          seriesFor: key => cats.map(c => ({ name: c.label, color: categoryColor(c.key), amounts: years.map(y => value(key, y, c)) })) });
+      } else {
+        const subs = (key, c) => {
+          const was = axis === "fuel" && !detail && fuelSimpleBreakdown(key, base, c.key, metric);
+          return was ? fuelSimpleBreakdown(key, cy, c.key, metric).map(x => ({ label: x.name, before: was.find(w => w.name === x.name).value, after: x.value })) : null;
+        };
+        buildChangeLatest("consumption", regionKey, { ...common, years: [base, cy], changeText: v => fmtSigned(v, common.valueText) + " " + common.unit.replace("/person", ""), nameHeaders: [axis === "sector" ? "Sector" : "Source"],
+          note: axis === "fuel" && !detail ? "Tick \"Show all fuel types\" to see what each group is made up of. " : "",
+          rowsFor: key => cats.map(c => ({ label: c.label, names: [c.label], color: categoryColor(c.key), before: value(key, base, c), after: value(key, cy, c), subs: () => subs(key, c) }))
+            .sort((a, b) => b.after - a.after) });
+      }
+      labelTable("consumption");
+      return;
+    }
 
     const conValueFmt = v => fmtConsumptionMetric(metric, unit, v) + " " + consumptionUnitLabel(metric, unit);
     const conSetter = view === "historical"
@@ -2767,6 +3045,33 @@
         ["Composite regions", "For a proposed unitary, or Hampshire and the Solent, population is summed across the constituent local authorities exactly as emissions are, including the same population-weighted scaling for the three districts split by the LGR boundary change. See [[region-toggle|Choosing an area]] and [[general-methodology|Full methodology & sources]]."]
       ]
     },
+    "change-toggle": {
+      title: "Amounts or % change",
+      summary: "\"% change\" shows how much each figure has risen or fallen, instead of how big it is.",
+      readIt: [
+        "\"Latest year\" compares with the year before, and one year can be a blip. The historical trend compares every year with the first: 2005, or 2014 for solar.",
+        "A big percentage can be a small amount. The breakdown charts keep their bars in order of size, biggest first, and give the actual change in brackets.",
+        "A fall of more than 100% means a category went from adding emissions to absorbing more than it adds, as livestock, waste & land has in New Forest.",
+        "\"n/a\" means there's no sensible percentage, usually because the earlier figure was below zero, as land use & forestry is in most areas.",
+        "A flat line hasn't changed much compared with the others on that chart. Green energy has grown so fast since 2005 that it flattens every other line in energy consumption by fuel.",
+        "The generation chart shows only solar."
+      ],
+      method: [
+        ["Calculated here", "Each figure compared with the same area's own earlier figure. DESNZ doesn't publish these percentages. They follow the \"Per person\" or \"Totals\" setting and the time horizon."],
+        ["Totals or per person", () => {
+          const years = DATA.meta.years, ly = years[years.length - 1], py = years[years.length - 2];
+          const change = (key, field) => fmtPct((DATA.regions[key].years[ly][field] / DATA.regions[key].years[py][field] - 1) * 100);
+          const yearChange = y => fmtPct((DATA.regions.winchester.years[y].total_kt_co2e / DATA.regions.winchester.years[y - 1].total_kt_co2e - 1) * 100);
+          return "Calculated here: " + ly + " compared with " + py + ". \"Totals\" and \"Per person\" can point in different directions where the population is growing. Winchester's total changed by " +
+            change("winchester", "total_kt_co2e") + ", but its emissions per person by " + change("winchester", "per_capita_t_co2e") +
+            ". Weather, one large site or an unusual year can move a single year's figure: Winchester's total changed by " +
+            yearChange(2020) + " in 2020, during the pandemic, and " + yearChange(2021) + " in 2021.";
+        }],
+        ["Large falls", "An area that started with unusually high emissions can show a large fall from a single cause, as New Forest does. See [[trend-chart|Total emissions over time]]."],
+        ["What's left out", "Anything that started at zero or below. A rise in what land absorbs, from -34 to -41 kt, would come out as \"+20%\", which looks like a rise in emissions. The historical trend names those lines under the chart. Sub-sectors under 0.1% of the area's total are left out too, as many are tiny and a percentage from one can be enormous. Everything else is shown, however flat, and the tables have every figure."],
+        ["Why only solar", "DESNZ hides some plants' output in some years, so a change in any other technology, or in the total, may only be a figure appearing or disappearing. Solar is never hidden. Where little was installed in 2014, a single solar farm can add hundreds of per cent. See [[generation-chart|Renewable electricity generation by technology]]."]
+      ]
+    },
     "horizon-toggle": {
       title: "100-year vs 20-year time horizon",
       summary: "Greenhouse gases are weighted against CO2 over a chosen time window. \"Time horizon\", under \"More options\", switches between 100 years and 20.",
@@ -2809,7 +3114,7 @@
         ["The trend chart", "On fixed scale, always one maximum across all 20 regions, on either metric, because a single trend chart can show more than one tier at once: a district alongside its own unitary and Hampshire and the Solent."],
         ["Latest year vs historical", "The two views deliberately use different fixed maxima. \"Latest year\" scales to the highest value across the comparison set in that one year, so a genuine decline since 2005 doesn't leave every current bar looking artificially small against a much higher historical peak. \"Historical trend\" scales to the highest value across the set's entire published history, so its line doesn't rescale as you scan across years. The two are never on screen together, so expect the axis to change when you switch — that's by design, not a bug."],
         ["Both GWP horizons at once", "The sector, gas and trend charts' fixed scale spans both time horizons. Sharing one range means flipping that toggle for a single region doesn't rescale the axis either, so a genuine change in the picture — methane-heavy sectors growing under the 20-year weighting — stays visible as a change in bar or line size rather than a moving axis. If that leaves the 100-year view looking compressed, use auto scale. See [[horizon-toggle|100-year vs 20-year time horizon]]."],
-        ["Sector chart exceptions", "Its latest-year bars use a symmetric axis either side of zero, set by the largest magnitude in either direction, since a diverging bar's left and right lengths need one consistent scale to stay comparable. Its historical trend line instead uses the comparison set's actual highest and lowest values independently, because a line's vertical position isn't a length comparison in the same way. And its sub-sector detail view only ever scans the latest year for a shared maximum, whichever view is selected, because sub-sector figures are published for that year alone."]
+        ["Sector chart exceptions", "Its fixed axis runs from the lowest figure in the comparison set to the highest, because land use & forestry is usually below zero. Its sub-sector detail view only ever scans the latest year for a shared maximum, whichever view is selected, because this site only shows sub-sectors for that year."]
       ]
     },
     "trend-chart": {
@@ -2819,10 +3124,9 @@
       readIt: [
         "The chart shows the selected region in context: itself, the proposed unitary it rolls up to, and Hampshire and the Solent. Picking Eastleigh shows Eastleigh, South West Hampshire and Hampshire and the Solent.",
         "Tick the \"Compare…\" box to see an area's neighbours instead: the councils in the same proposed unitary, or the unitaries in Hampshire and the Solent. To rank all 11 districts, pick Hampshire (latest year view only).",
-        "The grey line is the UK average per person. It's hidden for totals, where the UK would dwarf every area here, but shown in the % change view.",
+        "The grey line is the UK average per person. It's hidden for totals, where the UK would dwarf every area here, but shown under \"% change\".",
         "In the historical view, faint dashed lines are a straight-line pathway from each region's latest figure to zero at its own net-zero target.",
-        "In the latest year view, the \"% change\" tickbox ranks areas by how much their emissions rose or fell from the year before. One year can be a blip.",
-        "Tick \"% change since 2005\" in the historical view to compare how fast areas have cut emissions, whatever their size or starting level. A bigger fall doesn't mean lower emissions today.",
+        "\"% change\" ranks areas by how much their emissions rose or fell from the year before. In the historical view it compares how fast they've cut emissions since 2005, whatever their size. A bigger fall doesn't mean lower emissions today. See [[change-toggle|Amounts or % change]].",
         "Also in the historical view, tick \"Add estimated consumption footprint\" to add each region's emissions from what its residents buy, including imports. See [[footprint-toggle|Estimated consumption footprint]]."
       ],
       axisNote: () => trendScaleNoteText,
@@ -2845,16 +3149,6 @@
           return "Calculated here from the same DESNZ dataset: the UK total divided by the population of every UK local authority. It includes the small amount DESNZ can't assign to any authority. Being below it doesn't necessarily mean greener living. Hampshire and the Solent has little heavy industry (" +
             fmtAxisValue("per_capita", industry("hampshire-solent")) + " t per person in " + ly + "), and these figures leave out emissions from making the imported goods people buy.";
         }],
-        ["% change in the latest year", () => {
-          const years = DATA.meta.years, ly = years[years.length - 1], py = years[years.length - 2];
-          const change = (key, field) => fmtPct((DATA.regions[key].years[ly][field] / DATA.regions[key].years[py][field] - 1) * 100);
-          const yearChange = y => fmtPct((DATA.regions.winchester.years[y].total_kt_co2e / DATA.regions.winchester.years[y - 1].total_kt_co2e - 1) * 100);
-          return "Calculated here: " + ly + " compared with " + py + ". \"Totals\" and \"Per person\" can point in different directions where the population is growing. Winchester's total changed by " +
-            change("winchester", "total_kt_co2e") + ", but its emissions per person by " + change("winchester", "per_capita_t_co2e") +
-            ". Weather, one large site or an unusual year can move a single year's figure: Winchester's total changed by " +
-            yearChange(2020) + " in 2020, during the pandemic, and " + yearChange(2021) + " in 2021.";
-        }],
-        ["% change since 2005", "Calculated here: each year's figure compared with the same region's 2005 figure, the first year DESNZ publishes. It follows the \"Per person\" or \"Totals\" setting, which matters where population has grown. Areas that started with unusually high emissions can show large falls from a single cause, as New Forest does. The estimated consumption footprint is compared with its own 2005 figure in the same way."],
         ["New Forest", "Most of New Forest's fall came from large industrial installations, not electricity: DESNZ's figures for them drop from about 1,400 kt CO2e in 2005 to about 100 kt in 2014. That also affects every larger region that includes New Forest."],
         ["Further reading", "WinACC's reports explain the trends in more detail: [[https://www.winacc.org.uk/winchester-district-the-desnz-data-on-greenhouse-gas-emissions-from-2005-to-2023-published-4-july-2025/|Winchester District, 2005–2023]], [[https://www.winacc.org.uk/hampshire-and-the-solent-the-desnz-data-on-greenhouse-gas-emissions-from-2005-to-2023-published-4-july-2025/|Hampshire and the Solent, 2005–2023]] and the earlier [[https://www.winacc.org.uk/wp-content/uploads/2021/10/greenhouse-gas-emissions-in-winchester-district-2021-web-version.pdf|Winchester District, 2005–2019 (PDF)]]. DESNZ revises past years, so their figures may differ from those here."],
         ["Target pathways", "Winchester's dashed line targets 2030, its district-wide carbon-neutral target from its Carbon Neutrality Action Plan. Every other region has no target of its own yet, so its line targets 2050: the Hampshire County Council area target, aligned to the UK Government's legally-binding 2050 target."],
@@ -2870,7 +3164,7 @@
         "Each solid line is the official territorial figure: emissions released within the area's boundary. The bolder dashed line in the same colour is the estimated footprint.",
         "The gap between them is emissions embedded in imports, such as manufactured goods, food grown abroad and overseas services, less those from making UK exports, which count towards the buyers' footprints instead.",
         "Across the UK, the footprint has fallen much more slowly than territorial emissions, so territorial figures alone overstate progress.",
-        "Tick \"% change since 2005\" as well to compare how fast each has fallen. The gap between a region's two lines comes from UK-wide trends in trade, not local differences.",
+        "Choose \"% change\" as well to compare how fast each has fallen. The gap between a region's two lines comes from UK-wide trends in trade, not local differences.",
         "Available in the historical trend view on the 100-year time horizon. The dashed line stops at the latest year the UK-wide figures cover."
       ],
       method: [
@@ -2920,7 +3214,7 @@
         ["Calculated here", "DESNZ doesn't publish totals by fuel. This site adds up its sub-sectors, most of which name a fuel (\"Domestic Gas\", \"Commercial Electricity\"). They come to the same total as the sectors."],
         ["What each fuel includes", "Other fuels are DESNZ's \"Other\" sub-sectors for homes, businesses, public buildings, farms and industry: oil and solid fuels, plus small amounts that aren't fuel, such as some industrial processes. Transport fuel is all of DESNZ's Transport sector. Electricity for trains and electric vehicles counts as electricity."],
         ["Large industrial sites", "DESNZ's \"Large Industrial Installations\" cover several fuels, gas included, and some industrial processes, without saying how much of each. So they're kept separate, and an area's gas can be higher than shown. Anything under 0.1% of an area's emissions is left off the chart by fuel, but is in its table."],
-        ["Sub-sector detail", "DESNZ publishes sub-sector figures for every year from 2005, but this site currently includes only the latest year's, so that breakdown isn't available in the historical trend view."],
+        ["Sub-sector detail", "DESNZ publishes sub-sector figures for every year from 2005, but this site currently includes only the latest two years', so that breakdown isn't available in the historical trend view."],
         ["Composite regions", "Each sector is the sum of that sector's figure across the constituent districts, scaled as described in [[region-toggle|Choosing an area]]."]
       ]
     },
@@ -2944,8 +3238,10 @@
       summary: "Renewable electricity physically produced within the area, split by technology.",
       dynamicIntro: () => generationNoteText,
       readIt: [
-        "The technologies are Solar (photovoltaics), Wind (onshore and offshore), Hydro, Bioenergy & waste, and Other (wave and tidal, plus a small residual). Any that make up less than 0.1% of an area's generation are left off its chart, but are in its table.",
+        "The technologies are Solar (photovoltaics), Wind (onshore and offshore), Hydro, Bioenergy & waste, and Other (wave and tidal). Any that make up less than 0.1% of an area's generation are left off its chart, but are in its table.",
+        "Under \"% change\", this chart shows only solar, the one technology whose figures are complete. See [[change-toggle|Amounts or % change]].",
         "This is generation, not consumption: how much is produced here, regardless of where it's ultimately used.",
+        "\"At least\", \"not published\" and dashed lines mark output DESNZ hides to protect individual plants. The area generated more than its figures show.",
         "The demand comparison is not self-sufficiency. Great Britain runs one shared grid, so local generation is exported and pooled rather than routed to local homes."
       ],
       axisNote: () => generationScaleNoteText,
@@ -2953,7 +3249,7 @@
         ["Source", "DESNZ regional renewable electricity statistics, by local authority."],
         ["Coverage", generationCoverageText],
         ["Why the grid matters", "Electricity from a local wind farm or solar array isn't routed to local homes and businesses. It's exported to the grid and pooled with generation from everywhere else, while local demand draws from that same shared pool. A ratio near or above 100% means an area generates roughly as much renewable electricity as it consumes in total — not that it's disconnected from the grid, or self-sufficient in practice."],
-        ["Suppressed figures", "DESNZ suppresses some small per-technology figures, shown as \"[X]\" in its source workbook, to avoid revealing individual plants' output. This mainly affects Wind, Hydro and Bioenergy in these mostly solar-dominated local authorities. This site treats a suppressed cell as 0 for its own technology, and folds the resulting small gap against DESNZ's own published total into \"Other\", so the bars always sum exactly to DESNZ's figure."],
+        ["Hidden figures", () => generationHiddenText],
         ["Demand comparison", "The electricity consumption figure behind it is published in ktoe and converted here to MWh — see [[energy-unit-toggle|Energy units]]. The energy units option doesn't change the percentage, since it's a ratio of two totals."],
         ["Composite regions", "Each technology is the sum of that technology's figure across the constituent districts, scaled as described in [[region-toggle|Choosing an area]]."]
       ],
@@ -3245,7 +3541,7 @@
     { param: "horizon", value: "20", more: "20-year horizon", isSet: () => currentHorizon === "gwp20", set: on => { currentHorizon = on ? "gwp20" : "gwp100"; } },
     { param: "scale", value: "fixed", more: "fixed scale", isSet: () => currentScaleMode === "fixed", set: on => { currentScaleMode = on ? "fixed" : "auto"; } },
     { param: "compare", value: "all", isSet: () => activeCompareMode() === "constituents", set: on => { compareMode = on ? "constituents" : "context"; } },
-    { param: "change", value: "1", isSet: () => pctChangePref, set: on => { pctChangePref = on; } },
+    { param: "change", value: "1", isSet: () => showChange, set: on => { showChange = on; } },
     { param: "footprint", value: "1", isSet: () => footprintActive(), set: on => { footprintPref = on; } },
     { param: "emissions", value: "fuel", isSet: () => currentSectorView === "fuel", set: on => { currentSectorView = on ? "fuel" : "sector"; } },
     { param: "subsectors", value: "1", isSet: () => currentDetail, set: on => { currentDetail = on; } },
@@ -3305,7 +3601,7 @@
   // Makes the page-wide controls show the current settings. The controls belonging to one chart
   // are kept in step by that chart's build function.
   function syncPageControls() {
-    [["metric", currentMetric], ["view", currentView], ["horizon", currentHorizon],
+    [["metric", currentMetric], ["view", currentView], ["show", showChange ? "change" : "amounts"], ["horizon", currentHorizon],
       ["scaleMode", currentScaleMode], ["energyUnit", currentEnergyUnit]].forEach(([name, value]) => {
       const attr = "data-" + name.replace(/[A-Z]/g, c => "-" + c.toLowerCase());
       document.querySelectorAll("[" + attr + "]").forEach(b => setSelected(b, b.dataset[name] === value));
@@ -3369,6 +3665,12 @@
     renderPageWideCharts();
   }
 
+  function setShowChange(on) {
+    showChange = on;
+    syncPageControls();
+    renderPageWideCharts();
+  }
+
   // Horizon is deliberately page-wide (not a per-chart control): it changes which numbers are
   // "true" everywhere at once, so a body-level class lets CSS reinforce that (e.g. a themed
   // banner) rather than just re-rendering the two charts in isolation.
@@ -3409,8 +3711,8 @@
     const pinned = document.getElementById(document.getElementById("more").classList.contains("is-open") ? "more" : "control-panel");
     const top = pinned.getBoundingClientRect().bottom;
     held = null;
-    // At the top of the page, let things move as usual.
-    if (document.querySelector(".section-title").getBoundingClientRect().top >= top) return;
+    // A page-wide control at the top of the page: let things move as usual.
+    if (!ev.target.closest(".card") && document.querySelector(".section-title").getBoundingClientRect().top >= top) return;
     const visible = e => { const r = e.getBoundingClientRect(); return Math.min(r.bottom, window.innerHeight) - Math.max(r.top, top); };
     // The chart the control belongs to, or for a page-wide one, whichever fills most of the screen.
     const card = ev.target.closest(".card") || Array.from(document.querySelectorAll(".card")).reduce((a, b) => (visible(b) > visible(a) ? b : a));
@@ -3425,7 +3727,8 @@
     const target = window.scrollY + held.card.getBoundingClientRect().top - held.top;
     held = null;
     main.style.minHeight = "";
-    naturalHeight = root.scrollHeight;
+    // Not the root's scrollHeight, which is never less than the window's.
+    naturalHeight = document.body.offsetHeight;
     // If the page is now too short to stay put, leave a gap above the footer until it's scrolled away.
     const gap = target + root.clientHeight - naturalHeight;
     if (gap > 0) main.style.minHeight = main.offsetHeight + gap + "px";
@@ -3434,7 +3737,7 @@
 
   function dropGap() {
     const main = document.querySelector("main"), root = document.documentElement;
-    if (!held && main.style.minHeight && window.scrollY + root.clientHeight <= naturalHeight) main.style.minHeight = "";
+    if (!held && main.style.minHeight && (window.scrollY === 0 || window.scrollY + root.clientHeight <= naturalHeight)) main.style.minHeight = "";
   }
 
   function wireEvents() {
@@ -3449,11 +3752,6 @@
       setCompareMode(ev.target.checked ? "constituents" : "context");
     });
 
-    document.getElementById("pct-change-toggle").addEventListener("change", (ev) => {
-      pctChangePref = ev.target.checked;
-      buildTrendChart();
-    });
-
     document.getElementById("footprint-toggle").addEventListener("change", (ev) => {
       footprintPref = ev.target.checked;
       buildTrendChart();
@@ -3464,6 +3762,9 @@
     });
     document.querySelectorAll("[data-view]").forEach(btn => {
       btn.addEventListener("click", () => setView(btn.dataset.view));
+    });
+    document.querySelectorAll("[data-show]").forEach(btn => {
+      btn.addEventListener("click", () => setShowChange(btn.dataset.show === "change"));
     });
     document.querySelectorAll("[data-horizon]").forEach(btn => {
       btn.addEventListener("click", () => setHorizon(btn.dataset.horizon));
